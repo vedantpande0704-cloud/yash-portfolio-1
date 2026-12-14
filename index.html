@@ -951,7 +951,7 @@ const nav=document.getElementById('qnav');
 const buildScroll=()=>{
  /* hand-off: the TV, rotated upright and zoomed until its screen fills the view, replaces the full-screen photo */
  GS.set(tv,{opacity:1,x:()=>Gm.x0,y:()=>Gm.y0,rotation:()=>Gm.r0,scale:()=>Gm.S0});tv.classList.add('on');
- const tl=GS.timeline({scrollTrigger:{trigger:'.q-hero',start:'top top',end:'bottom bottom',scrub:1.2,invalidateOnRefresh:true,onRefreshInit:measure},onUpdate:()=>{const p=tl.progress();heroP=p;tv.classList.toggle('docked',p>.66);if(p<.06)syncVid();playAll()}});
+ const tl=GS.timeline({scrollTrigger:{trigger:'.q-hero',start:'top top',end:'bottom bottom',scrub:.5,invalidateOnRefresh:true,onRefreshInit:measure},onUpdate:()=>{const p=tl.progress();heroP=p;tv.classList.toggle('docked',p>.66);if(p<.06)syncVid();playAll()}});
  tl.to(shot,{autoAlpha:0,duration:.02,ease:'none'},0)
  /* 1. camera pulls back and tilts with the TV; CRT effects fade in */
    .fromTo(tv,{x:()=>Gm.x0,y:()=>Gm.y0,rotation:()=>Gm.r0,scale:()=>Gm.S0},{x:0,y:0,rotation:0,scale:1,ease:'power1.inOut',duration:.32},0)
@@ -1014,7 +1014,10 @@ const intro=()=>{
  lock(true);const CL0='inset(50% 0% 50% 0%)',img='#qshot .q-img .q-med';
  GS.set(shot,{clipPath:CL0});GS.set(img,{filter:'brightness(2.4) saturate(.35) contrast(1.2)'});GS.set('#qshot>.q-scan',{opacity:.9});
  GS.set(para,{opacity:0});GS.set(tv,{opacity:0});GS.set('#qh1 .ch',{yPercent:110});GS.set(['#qshot .q-sub>*','nav.q-nav a'],{opacity:0,y:16});
- const t=GS.timeline({delay:.35,onComplete:()=>{GS.set(shot,{clearProps:'clipPath'});GS.set('#qon',{display:'none'});lock(false);buildScroll()}});
+ let done=false;const t=GS.timeline({delay:.15,onComplete:()=>{if(done)return;done=true;off();GS.set(shot,{clearProps:'clipPath'});GS.set('#qon',{display:'none'});lock(false);buildScroll()}});
+ const skip=e=>{if(done)return;t.progress(1);const d=e&&e.type==='wheel'?e.deltaY:0;if(d>0)setTimeout(()=>{const y=scrollY+Math.min(d,300)*1.2;lenis?lenis.scrollTo(y,{duration:.8}):scrollTo(0,y)},90)};
+ const evs=['wheel','touchmove','keydown','pointerdown'];const off=()=>evs.forEach(ev=>removeEventListener(ev,skip));
+ evs.forEach(ev=>addEventListener(ev,skip,{passive:true}));
  /* old TV switching on: a bright line across the middle, then the picture snaps open */
  t.set(pre,{autoAlpha:0})
   .fromTo('#qon',{scaleX:0,opacity:1},{scaleX:1,duration:.42,ease:'expo.out'})
@@ -1030,7 +1033,7 @@ const intro=()=>{
 
 if(motion){
  GS.registerPlugin(ST);GS.config({force3D:'auto'});ST.config({ignoreMobileResize:true});
- if(window.Lenis&&!still){lenis=new Lenis({lerp:.085,smoothWheel:true,wheelMultiplier:.95,touchMultiplier:1.2});lenis.on('scroll',ST.update);GS.ticker.add(t=>lenis.raf(t*1000));GS.ticker.lagSmoothing(0);
+ if(window.Lenis&&!still){lenis=new Lenis({lerp:.16,smoothWheel:true,wheelMultiplier:1,touchMultiplier:1});lenis.on('scroll',ST.update);GS.ticker.add(t=>lenis.raf(t*1000));GS.ticker.lagSmoothing(0);
   new MutationObserver(()=>{if(root.classList.contains('q-lock'))return;document.body.style.overflow==='hidden'?lenis.stop():lenis.start()}).observe(document.body,{attributes:true,attributeFilter:['style']});
   document.querySelectorAll('a[href^="#"]').forEach(a=>{const h=a.getAttribute('href');if(h==='#resume'||h==='#')return;a.addEventListener('click',e=>{const t=h==='#top'?0:document.querySelector(h);if(t===null)return;e.preventDefault();lenis.scrollTo(t,{duration:1.6})})});}
  scrollTo(0,0);
