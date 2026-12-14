@@ -104,11 +104,12 @@ nav.q-nav a.is-cur::before{transform:scale(1)}
 @keyframes qjit{0%,93%,100%{translate:0 0}94%{translate:-1.2% 0}95%{translate:.8% 0}96%{translate:0 0}}
 .q-glass{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 28% 16%,rgba(255,255,255,.12),transparent 42%);box-shadow:inset 0 0 calc(var(--bw)*.05) rgba(0,0,0,.9)}
 /* work */
-.q-work{position:relative;z-index:5;margin-top:-100svh;min-height:100svh}
+.q-work{position:relative;z-index:5;margin-top:-100svh;min-height:100svh;background:linear-gradient(#000 0%,#000 30%,#000120 52%,#00003e 72%,#000064 100%) top/100% 100svh no-repeat,#000064;padding:clamp(64px,9vh,86px) clamp(14px,3.2vw,48px) clamp(24px,4vh,44px)}
 .q-wfake{position:absolute;inset:0;z-index:5;pointer-events:none;visibility:hidden}
+.q-wfake{padding:clamp(64px,9vh,86px) clamp(14px,3.2vw,48px) clamp(24px,4vh,44px)}
 .q-wfake .q-wslide{min-height:100%}
-.q-wslide{min-height:100svh;background:var(--q-paper);color:#111;display:flex;flex-direction:column;justify-content:center;padding:clamp(70px,11vh,120px) 5.2vw}
-.q-wfake .q-wslide{box-shadow:-30px 0 60px rgba(0,0,0,.45)}
+.q-wslide{min-height:calc(100svh - clamp(64px,9vh,86px) - clamp(24px,4vh,44px));background:var(--q-paper);color:#111;display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,5vh,60px) clamp(18px,4.4vw,70px);border-radius:clamp(18px,2.2vw,32px);box-shadow:0 30px 80px rgba(0,0,0,.45);transform-origin:50% 0}
+
 .q-wi{transform-origin:50% 0}
 .q-wt{margin:0 0 clamp(28px,4.4vh,48px);text-align:center;font:400 clamp(30px,3.3vw,54px)/1 var(--sans);letter-spacing:-.02em}
 .q-wt em{font:italic 400 1.08em var(--serif);color:var(--q-blue);letter-spacing:0}
@@ -154,7 +155,7 @@ html.q-mo .q-about{margin-top:60svh}
 .q-col{display:flex;flex-direction:column;gap:clamp(18px,2.6vw,34px)}
 .q-col.c1{margin-top:clamp(50px,9vw,140px)}.q-col.c3{margin-top:clamp(40px,6vw,96px)}
 .q-vig{will-change:transform;position:relative;width:86%;align-self:center;border-radius:12%/10%;overflow:hidden;-webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 55%,transparent 100%)}
-.q-vig img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.15) contrast(1.06)}
+.q-vig img{width:100%;height:100%;object-fit:cover;display:block;scale:1.08;filter:saturate(1.15) contrast(1.06)}
 .q-vig::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(rgba(0,0,0,.14) 0 1px,transparent 1px 3px)}
 .q-vig.t{aspect-ratio:3/4}.q-vig.w{aspect-ratio:16/10}.q-vig.s{aspect-ratio:1/1.12}.q-vig.n{width:72%}
 button.q-vig{padding:0;border:0;cursor:pointer}
@@ -930,6 +931,19 @@ if(matchMedia('(pointer:fine)').matches){const d=document.getElementById('qdot')
  addEventListener('pointerdown',()=>d.classList.add('down'));addEventListener('pointerup',()=>d.classList.remove('down'));
  document.documentElement.addEventListener('mouseleave',()=>d.classList.remove('on'));}
 
+/* ---- About images drift toward the cursor (mouse/trackpad only) ---- */
+if(matchMedia('(pointer:fine)').matches&&!still){const ab=document.querySelector('.q-about');
+ const items=[...document.querySelectorAll('.q-vig')].map((v,i)=>({v,img:v.querySelector('img'),m:9+((Math.abs(+v.dataset.s||.6)*10)|0)+(i%3)*3,x:0,y:0,tx:0,ty:0}));
+ let on=false,raf=0;
+ const loop=()=>{let moving=false;items.forEach(o=>{o.x+=(o.tx-o.x)*.09;o.y+=(o.ty-o.y)*.09;if(Math.abs(o.tx-o.x)>.05||Math.abs(o.ty-o.y)>.05)moving=true;
+   o.v.style.translate=`${o.x.toFixed(2)}px ${o.y.toFixed(2)}px`;if(o.img)o.img.style.translate=`${(-o.x*.35).toFixed(2)}px ${(-o.y*.35).toFixed(2)}px`});
+  raf=moving||on?requestAnimationFrame(loop):0};
+ ab.addEventListener('pointermove',e=>{on=true;const nx=e.clientX/innerWidth*2-1,ny=e.clientY/innerHeight*2-1;
+  items.forEach(o=>{const r=o.v.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;const cx=(e.clientX-(r.left+r.width/2))/innerWidth,cy=(e.clientY-(r.top+r.height/2))/innerHeight;
+   o.tx=(nx*.5+cx*.9)*o.m;o.ty=(ny*.5+cy*.9)*o.m});if(!raf)raf=requestAnimationFrame(loop)},{passive:true});
+ ab.addEventListener('pointerleave',()=>{on=false;items.forEach(o=>{o.tx=0;o.ty=0});if(!raf)raf=requestAnimationFrame(loop)});
+}
+
 /* ---- geometry: the TV screen (tilted -7deg in the photo) and the slot in the sentence ---- */
 const stage=document.getElementById('qstage'),tv=document.getElementById('qtv'),slot=document.getElementById('qslot'),mid=document.getElementById('qmid'),para=document.getElementById('qpara'),navy=document.getElementById('qnavy');
 const SC={cx:957/1920,cy:781.5/1588,w:1380/1920,h:970/1588,rot:-7.05};
@@ -977,7 +991,7 @@ const buildScroll=()=>{
    .to(para,{scale:1,opacity:1,duration:.32,ease:'power2.inOut'},.36)
    .to(navy,{opacity:1,duration:.3,ease:'none'},.4)
  /* 3. the work page slides up over it */
-   .to(mid,{scale:.94,xPercent:-18,opacity:.3,duration:.26,ease:'power1.in'},.76);
+   .to(mid,{scale:.94,xPercent:-18,opacity:0,duration:.24,ease:'power1.in'},.76);
  /* work page: opens out from a framed panel */
  /* work page: slides in from the right. While it enters, it is held level with the screen (y cancels the scroll), so it moves sideways only */
  const wfake=document.getElementById('qwfake'),wreal=document.querySelector('.q-work');
@@ -991,9 +1005,8 @@ const buildScroll=()=>{
  /* Selected work holds on screen for a beat before the next page arrives (desktop) */
  if(innerWidth>760)ST.create({trigger:'.q-work',start:'top top',end:'+=90%',pin:true,pinSpacing:true,anticipatePin:1});
  /* nav turns dark over the light work page */
- ST.create({trigger:'.q-work',start:'top 40px',end:'bottom 40px',onToggle:s=>nav.classList.toggle('q-dark',s.isActive)});
  /* work → about: the work page sinks back as About rises over it */
- if(innerWidth>760)GS.to('#qwi',{scale:.9,opacity:.25,yPercent:6,ease:'none',scrollTrigger:{trigger:'.q-nums',start:'top bottom',end:'top top',scrub:true}});
+ if(innerWidth>760)GS.to('#qwslide',{scale:.92,opacity:.25,yPercent:4,ease:'none',scrollTrigger:{trigger:'.q-nums',start:'top bottom',end:'top top',scrub:true}});
  /* numbers: heading rises, rules draw, figures count up */
  GS.from('#qnh .w>*',{yPercent:110,duration:1,ease:'expo.out',stagger:.1,scrollTrigger:{trigger:'#qnh',start:'top 82%'}});
  document.querySelectorAll('.q-n').forEach((n,i)=>{const st=n.querySelector('strong'),N=+st.dataset.n,S=st.dataset.s,o={v:0};
