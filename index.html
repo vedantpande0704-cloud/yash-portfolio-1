@@ -62,6 +62,12 @@ nav.q-nav a:focus-visible{outline:1.5px solid currentColor;outline-offset:6px;bo
 nav.q-nav a.is-cur::after{transform:scaleX(1)}
 nav.q-nav a::before{content:"";position:absolute;left:50%;top:-9px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.4,1)}
 nav.q-nav a.is-cur::before{transform:scale(1)}
+/* dot cursor (mouse/trackpad only) */
+#qdot{position:fixed;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;z-index:9999;opacity:0;transition:width .25s cubic-bezier(.3,1.5,.4,1),height .25s cubic-bezier(.3,1.5,.4,1),margin .25s cubic-bezier(.3,1.5,.4,1),opacity .2s}
+#qdot.on{opacity:1}
+#qdot.hov{width:34px;height:34px;margin:-17px 0 0 -17px}
+#qdot.down{width:7px;height:7px;margin:-3.5px 0 0 -3.5px}
+@media (pointer:fine){html.q-dotc,html.q-dotc *{cursor:none!important}}
 /* hero stage */
 .q-hero{position:relative;height:460vh}
 .q-stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#000}
@@ -296,6 +302,7 @@ html.static .q-tv{display:none}html.static .q-work{margin-top:0}html.static #pre
   </div>
 </footer>
 <div id="toast">Email copied ✓</div>
+<i id="qdot" aria-hidden="true"></i>
 
 
 
@@ -915,6 +922,13 @@ const navTick=()=>{const y=scrollY,mid=innerHeight*.45;
  lastY=y};
 let navRaf=0;addEventListener('scroll',()=>{if(!navRaf)navRaf=requestAnimationFrame(()=>{navRaf=0;navTick()})},{passive:true});navTick();
 qnav.addEventListener('focusin',()=>root.classList.remove('q-hide'));
+
+/* ---- dot cursor: follows the pointer exactly, grows over anything clickable ---- */
+if(matchMedia('(pointer:fine)').matches){const d=document.getElementById('qdot');root.classList.add('q-dotc');let x=0,y=0,raf=0;
+ addEventListener('pointermove',e=>{x=e.clientX;y=e.clientY;d.classList.add('on');if(!raf)raf=requestAnimationFrame(()=>{raf=0;d.style.transform=`translate(${x}px,${y}px)`})},{passive:true});
+ document.addEventListener('pointerover',e=>d.classList.toggle('hov',!!e.target.closest('a,button,[role=button],.q-card,.q-hd,label,input,textarea,select')));
+ addEventListener('pointerdown',()=>d.classList.add('down'));addEventListener('pointerup',()=>d.classList.remove('down'));
+ document.documentElement.addEventListener('mouseleave',()=>d.classList.remove('on'));}
 
 /* ---- geometry: the TV screen (tilted -7deg in the photo) and the slot in the sentence ---- */
 const stage=document.getElementById('qstage'),tv=document.getElementById('qtv'),slot=document.getElementById('qslot'),mid=document.getElementById('qmid'),para=document.getElementById('qpara'),navy=document.getElementById('qnavy');
