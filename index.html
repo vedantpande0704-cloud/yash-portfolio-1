@@ -71,6 +71,17 @@ nav.q-nav a.is-cur::before{transform:scale(1)}
 /* About slideshow: each frame wipes to its next photo */
 .q-sl{position:absolute;inset:0;overflow:hidden}
 .q-sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;scale:1.08;filter:saturate(1.15) contrast(1.06)}
+/* custom scrollbar: native bar hidden, thin bar shows while scrolling */
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none;width:0;height:0}
+#cssc,#rs,#gal .gp{scrollbar-width:thin;scrollbar-color:rgba(140,140,150,.55) transparent}
+#cssc::-webkit-scrollbar,#rs::-webkit-scrollbar,#gal .gp::-webkit-scrollbar{width:6px}
+#cssc::-webkit-scrollbar-thumb,#rs::-webkit-scrollbar-thumb,#gal .gp::-webkit-scrollbar-thumb{background:rgba(140,140,150,.55);border-radius:6px}
+#qsb{position:fixed;top:10px;bottom:10px;right:5px;width:14px;z-index:140;opacity:0;transition:opacity .45s;touch-action:none}
+#qsb.on,#qsb:hover,#qsb.drag{opacity:1}
+#qsb i{position:absolute;right:3px;width:4px;top:0;border-radius:4px;background:#fff;mix-blend-mode:difference;opacity:.6;transition:width .2s,right .2s,opacity .2s;will-change:transform}
+#qsb:hover i,#qsb.drag i{width:7px;right:1.5px;opacity:.85}
+html.ovl #qsb{display:none}
+@media (pointer:coarse){#qsb{display:none}}
 /* hero stage */
 .q-hero{position:relative;height:460vh}
 .q-stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#000}
@@ -308,6 +319,7 @@ html.static .q-tv{display:none}html.static .q-work{margin-top:0}html.static #pre
 </footer>
 <div id="toast">Email copied ✓</div>
 <i id="qdot" aria-hidden="true"></i>
+<div id="qsb" aria-hidden="true"><i id="qsbt"></i></div>
 
 
 
@@ -962,6 +974,17 @@ if(matchMedia('(pointer:fine)').matches&&!still){const ab=document.querySelector
  ab.addEventListener('pointerleave',()=>{on=false;items.forEach(o=>{o.tx=0;o.ty=0});if(!raf)raf=requestAnimationFrame(loop)});
 }
 
+/* ---- custom scrollbar ---- */
+{const bar=document.getElementById('qsb'),th=document.getElementById('qsbt');let hideT=0,raf=0,thH=40;
+ const draw=()=>{raf=0;const H=document.documentElement.scrollHeight,vh=innerHeight,tr=bar.clientHeight;thH=Math.max(40,tr*vh/H);th.style.height=thH+'px';
+  th.style.transform=`translateY(${((tr-thH)*scrollY/Math.max(1,H-vh)).toFixed(1)}px)`};
+ const show=()=>{bar.classList.add('on');clearTimeout(hideT);hideT=setTimeout(()=>bar.classList.remove('on'),1100)};
+ addEventListener('scroll',()=>{show();if(!raf)raf=requestAnimationFrame(draw)},{passive:true});addEventListener('resize',draw);draw();
+ const toY=cy=>{const r=bar.getBoundingClientRect(),H=document.documentElement.scrollHeight;scrollTo(0,Math.max(0,Math.min(1,(cy-r.top-thH/2)/(r.height-thH)))*(H-innerHeight))};
+ bar.addEventListener('pointerdown',e=>{e.preventDefault();bar.classList.add('drag');bar.setPointerCapture(e.pointerId);toY(e.clientY)});
+ bar.addEventListener('pointermove',e=>{if(bar.classList.contains('drag'))toY(e.clientY)});
+ ['pointerup','pointercancel'].forEach(ev=>bar.addEventListener(ev,()=>bar.classList.remove('drag')));}
+
 /* ---- geometry: the TV screen (tilted -7deg in the photo) and the slot in the sentence ---- */
 const stage=document.getElementById('qstage'),tv=document.getElementById('qtv'),slot=document.getElementById('qslot'),mid=document.getElementById('qmid'),para=document.getElementById('qpara'),navy=document.getElementById('qnavy');
 const SC={cx:957/1920,cy:781.5/1588,w:1380/1920,h:970/1588,rot:-7.05};
@@ -1017,9 +1040,6 @@ const buildScroll=()=>{
  swap(false);
  GS.fromTo(wfake,{xPercent:100},{xPercent:0,ease:'power2.inOut',scrollTrigger:{trigger:'.q-work',start:'top bottom',end:'top top',scrub:true,
   onUpdate:s=>swap(s.progress>=.999),onLeave:()=>swap(true),onEnterBack:()=>swap(false),onLeaveBack:()=>swap(false)}});
- GS.from('#qwt .w>*',{yPercent:110,duration:1,ease:'expo.out',stagger:.1,scrollTrigger:{trigger:'#qwt',start:'top 82%'}});
- GS.from('#work .q-card',{y:90,opacity:0,duration:1.1,ease:'expo.out',stagger:.1,scrollTrigger:{trigger:'#g-work',start:'top 88%'}});
- GS.from('#work .q-card .q-th',{clipPath:'inset(100% 0% 0% 0%)',duration:1.2,ease:'expo.inOut',stagger:.1,scrollTrigger:{trigger:'#g-work',start:'top 88%'}});
  /* Selected work holds on screen for a beat before the next page arrives (desktop) */
  if(innerWidth>760)ST.create({trigger:'.q-work',start:'top top',endTrigger:'.q-nums',end:'top top',pin:true,pinSpacing:false,anticipatePin:1});
  /* nav turns dark over the light work page */
