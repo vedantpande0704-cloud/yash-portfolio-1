@@ -13,7 +13,7 @@
 :root[data-mode=light]{color-scheme:light;--bg:#f6f5f1;--card:#ecebe6;--card2:#e4e3dd;--ink:#141414;--mute:#5f5f5b;--dim:#8a8a85;--line:#dcdbd5;--acc:#3f6f9a;--panel:#fbfaf7;--sub:#f0efea;--sub2:#e6e5df;--ink2:#2b2b2b;--btn:#141414;--btnInk:#fff;--navbg:rgba(246,245,241,.8);--xbg:rgba(255,255,255,.88);--ring:rgba(20,20,20,.35);--shade:rgba(0,0,0,.25);--rail:#cfcec8}
 body{transition:background-color .7s ease,color .7s ease}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
+html{scroll-padding-top:80px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -842,7 +842,6 @@ mark{background:none!important;color:var(--ink);font-weight:500;padding:0}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script>
 {
 /* ======= Edit your details here ======= */
@@ -914,7 +913,7 @@ const navTick=()=>{const y=scrollY,mid=innerHeight*.45;
  spy.forEach(([a,sec])=>{const r=sec.getBoundingClientRect();const on=r.top<=mid&&r.bottom>mid;a.classList.toggle('is-cur',on);on?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current')});
  if(!root.classList.contains('q-lock')){if(y<120||y<lastY-4)root.classList.remove('q-hide');else if(y>lastY+4)root.classList.add('q-hide')}
  lastY=y};
-addEventListener('scroll',navTick,{passive:true});navTick();
+let navRaf=0;addEventListener('scroll',()=>{if(!navRaf)navRaf=requestAnimationFrame(()=>{navRaf=0;navTick()})},{passive:true});navTick();
 qnav.addEventListener('focusin',()=>root.classList.remove('q-hide'));
 
 /* ---- geometry: the TV screen (tilted -7deg in the photo) and the slot in the sentence ---- */
@@ -941,7 +940,7 @@ const setV=(v,on)=>{if(!v)return;v.muted=true;v.loop=true;if(on&&v.paused){const
 /* full-screen copy plays only before the hand-off; the TV copy plays while the hero is on screen */
 const playAll=()=>{if(document.hidden)return;const hb=heroEl.getBoundingClientRect().bottom;setV(vA,heroP<.04&&hb>0);setV(vB,hb>0)};
 [vA,vB].forEach(v=>v&&['loadeddata','canplay'].forEach(ev=>v.addEventListener(ev,playAll)));
-['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,playAll,{passive:true}));addEventListener('scroll',playAll,{passive:true});
+['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,playAll,{passive:true}));let vidRaf=0;addEventListener('scroll',()=>{if(!vidRaf)vidRaf=requestAnimationFrame(()=>{vidRaf=0;playAll()})},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)playAll()});playAll();
 let lenis=null;
 const lock=on=>{root.classList.toggle('q-lock',on);if(lenis)on?lenis.stop():lenis.start()};
@@ -951,7 +950,7 @@ const nav=document.getElementById('qnav');
 const buildScroll=()=>{
  /* hand-off: the TV, rotated upright and zoomed until its screen fills the view, replaces the full-screen photo */
  GS.set(tv,{opacity:1,x:()=>Gm.x0,y:()=>Gm.y0,rotation:()=>Gm.r0,scale:()=>Gm.S0});tv.classList.add('on');
- const tl=GS.timeline({scrollTrigger:{trigger:'.q-hero',start:'top top',end:'bottom bottom',scrub:.5,invalidateOnRefresh:true,onRefreshInit:measure},onUpdate:()=>{const p=tl.progress();heroP=p;tv.classList.toggle('docked',p>.66);if(p<.06)syncVid();playAll()}});
+ const tl=GS.timeline({scrollTrigger:{trigger:'.q-hero',start:'top top',end:'bottom bottom',scrub:.35,invalidateOnRefresh:true,onRefreshInit:measure},onUpdate:()=>{const p=tl.progress();heroP=p;tv.classList.toggle('docked',p>.66);if(p<.06)syncVid();playAll()}});
  tl.to(shot,{autoAlpha:0,duration:.02,ease:'none'},0)
  /* 1. camera pulls back and tilts with the TV; CRT effects fade in */
    .fromTo(tv,{x:()=>Gm.x0,y:()=>Gm.y0,rotation:()=>Gm.r0,scale:()=>Gm.S0},{x:0,y:0,rotation:0,scale:1,ease:'power1.inOut',duration:.32},0)
@@ -1015,7 +1014,7 @@ const intro=()=>{
  GS.set(shot,{clipPath:CL0});GS.set(img,{filter:'brightness(2.4) saturate(.35) contrast(1.2)'});GS.set('#qshot>.q-scan',{opacity:.9});
  GS.set(para,{opacity:0});GS.set(tv,{opacity:0});GS.set('#qh1 .ch',{yPercent:110});GS.set(['#qshot .q-sub>*','nav.q-nav a'],{opacity:0,y:16});
  let done=false;const t=GS.timeline({delay:.15,onComplete:()=>{if(done)return;done=true;off();GS.set(shot,{clearProps:'clipPath'});GS.set('#qon',{display:'none'});lock(false);buildScroll()}});
- const skip=e=>{if(done)return;t.progress(1);const d=e&&e.type==='wheel'?e.deltaY:0;if(d>0)setTimeout(()=>{const y=scrollY+Math.min(d,300)*1.2;lenis?lenis.scrollTo(y,{duration:.8}):scrollTo(0,y)},90)};
+ const skip=e=>{if(done)return;t.progress(1);const d=e&&e.type==='wheel'?e.deltaY:0;if(d>0)setTimeout(()=>{const y=scrollY+Math.min(d,300)*1.2;scrollTo({top:y,behavior:'smooth'})},90)};
  const evs=['wheel','touchmove','keydown','pointerdown'];const off=()=>evs.forEach(ev=>removeEventListener(ev,skip));
  evs.forEach(ev=>addEventListener(ev,skip,{passive:true}));
  /* old TV switching on: a bright line across the middle, then the picture snaps open */
@@ -1033,9 +1032,8 @@ const intro=()=>{
 
 if(motion){
  GS.registerPlugin(ST);GS.config({force3D:'auto'});ST.config({ignoreMobileResize:true});
- if(window.Lenis&&!still){lenis=new Lenis({lerp:.16,smoothWheel:true,wheelMultiplier:1,touchMultiplier:1});lenis.on('scroll',ST.update);GS.ticker.add(t=>lenis.raf(t*1000));GS.ticker.lagSmoothing(0);
-  new MutationObserver(()=>{if(root.classList.contains('q-lock'))return;document.body.style.overflow==='hidden'?lenis.stop():lenis.start()}).observe(document.body,{attributes:true,attributeFilter:['style']});
-  document.querySelectorAll('a[href^="#"]').forEach(a=>{const h=a.getAttribute('href');if(h==='#resume'||h==='#')return;a.addEventListener('click',e=>{const t=h==='#top'?0:document.querySelector(h);if(t===null)return;e.preventDefault();lenis.scrollTo(t,{duration:1.6})})});}
+ /* native browser scrolling (instant response on mouse wheel); in-page links glide smoothly */
+ document.querySelectorAll('a[href^="#"]').forEach(a=>{const h=a.getAttribute('href');if(h==='#resume'||h==='#')return;a.addEventListener('click',e=>{const t=h==='#top'?null:document.querySelector(h);if(h!=='#top'&&!t)return;e.preventDefault();scrollTo({top:t?t.getBoundingClientRect().top+scrollY:0,behavior:'smooth'})})});
  scrollTo(0,0);
  if(still){pre.remove();GS.set('#qh1 .ch',{yPercent:0});buildScroll()}else intro();
 }else{pre.remove()}
