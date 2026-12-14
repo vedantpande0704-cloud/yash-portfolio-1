@@ -150,8 +150,8 @@ nav.q-nav a.is-cur::before{transform:scale(1)}
 .q-cred dd{margin:0;color:#f3eee6}
 .q-fin{margin:clamp(40px,6vw,70px) 0 0;font:italic 400 clamp(44px,5vw,80px)/1 var(--serif);color:var(--q-blue)}
 @media(max-width:760px){.q-ng{grid-template-columns:1fr 1fr;gap:40px 22px}}
-html.q-mo .q-about{margin-top:60svh}
-@media(min-width:761px){html.q-mo .q-nums{margin-top:95svh}}
+html.q-mo .q-about{margin-top:14svh}
+@media(min-width:761px){html.q-mo .q-nums{margin-top:18svh}}
 .q-about{transform-origin:50% 0;position:relative;z-index:6;background:transparent;color:#fff;padding:clamp(60px,9vh,110px) clamp(18px,9vw,150px) clamp(80px,12vh,150px)}
 .q-al{margin:0 0 clamp(40px,7vh,90px);font:400 15px/1 var(--sans)}
 .q-al em{font:italic 400 1.1em var(--serif)}.q-al b{font-weight:400;color:var(--q-blue)}
@@ -1024,7 +1024,7 @@ const buildScroll=()=>{
  if(innerWidth>760)ST.create({trigger:'.q-work',start:'top top',endTrigger:'.q-nums',end:'top top',pin:true,pinSpacing:false,anticipatePin:1});
  /* nav turns dark over the light work page */
  /* work → about: the work page sinks back as About rises over it */
- if(innerWidth>760)GS.to('#qwslide',{scale:.84,opacity:0,ease:'power1.in',scrollTrigger:{trigger:'.q-nums',start:'top 175%',end:'top 102%',scrub:true}});
+ if(innerWidth>760)GS.to('#qwslide',{scale:.86,opacity:0,ease:'none',scrollTrigger:{trigger:'.q-nums',start:'top 100%',end:'top 15%',scrub:true}});
  /* numbers: heading rises, rules draw, figures count up */
  GS.from('#qnh .w>*',{yPercent:110,duration:1,ease:'expo.out',stagger:.1,scrollTrigger:{trigger:'#qnh',start:'top 82%'}});
  document.querySelectorAll('.q-n').forEach((n,i)=>{const st=n.querySelector('strong'),N=+st.dataset.n,S=st.dataset.s,o={v:0};
@@ -1033,8 +1033,8 @@ const buildScroll=()=>{
  /* numbers → about: the numbers page sinks back as About slides over it */
  /* In numbers holds; then About rises over it while it fades and shrinks into the background */
  ST.create({trigger:'.q-nums',start:'top top',endTrigger:'.q-about',end:'top top',pin:true,pinSpacing:false,anticipatePin:1});
- GS.to('.q-nh,.q-ng',{scale:.84,opacity:0,ease:'power1.in',scrollTrigger:{trigger:'.q-about',start:'top 135%',end:'top 92%',scrub:true}});
- GS.fromTo('.q-about',{scale:.86},{scale:1,ease:'power1.out',scrollTrigger:{trigger:'.q-about',start:'top bottom',end:'top top',scrub:true}});
+ GS.to('.q-nh,.q-ng',{scale:.88,yPercent:-35,opacity:0,ease:'power1.in',scrollTrigger:{trigger:'.q-about',start:'top 112%',end:'top 76%',scrub:true}});
+ GS.fromTo('.q-about',{scale:.9},{scale:1,ease:'power1.out',scrollTrigger:{trigger:'.q-about',start:'top bottom',end:'top 30%',scrub:true}});
  /* ticker: drifts on its own, speeds up and reverses with scroll */
  const mqt=GS.to('#qmq',{xPercent:-50,repeat:-1,duration:30,ease:'none'});
  let mqLast=0;ST.create({trigger:'.q-mq',start:'top bottom',end:'bottom top',onToggle:s=>s.isActive?mqt.play():mqt.pause(),onUpdate:s=>{const n=performance.now();if(n-mqLast<80)return;mqLast=n;const v=Math.min(5,1+Math.abs(s.getVelocity())/500);GS.to(mqt,{timeScale:s.direction<0?-v:v,duration:.3,overwrite:true});GS.to(mqt,{timeScale:s.direction<0?-1:1,duration:1.2,delay:.3})}});
