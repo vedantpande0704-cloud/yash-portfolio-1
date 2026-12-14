@@ -68,6 +68,9 @@ nav.q-nav a.is-cur::before{transform:scale(1)}
 #qdot.hov{width:34px;height:34px;margin:-17px 0 0 -17px}
 #qdot.down{width:7px;height:7px;margin:-3.5px 0 0 -3.5px}
 @media (pointer:fine){html.q-dotc,html.q-dotc *{cursor:none!important}}
+/* About slideshow: each frame wipes to its next photo */
+.q-sl{position:absolute;inset:0;overflow:hidden}
+.q-sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;scale:1.08;filter:saturate(1.15) contrast(1.06)}
 /* hero stage */
 .q-hero{position:relative;height:460vh}
 .q-stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#000}
@@ -108,7 +111,7 @@ nav.q-nav a.is-cur::before{transform:scale(1)}
 .q-wfake{position:absolute;inset:0;z-index:5;pointer-events:none;visibility:hidden}
 .q-wfake{padding:clamp(64px,9vh,86px) clamp(14px,3.2vw,48px) clamp(24px,4vh,44px)}
 .q-wfake .q-wslide{min-height:100%}
-.q-wslide{min-height:calc(100svh - clamp(64px,9vh,86px) - clamp(24px,4vh,44px));background:var(--q-paper);color:#111;display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,5vh,60px) clamp(18px,4.4vw,70px);border-radius:clamp(18px,2.2vw,32px);box-shadow:0 30px 80px rgba(0,0,0,.45);transform-origin:50% 0}
+.q-wslide{transform-origin:50% 50%;min-height:calc(100svh - clamp(64px,9vh,86px) - clamp(24px,4vh,44px));background:var(--q-paper);color:#111;display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,5vh,60px) clamp(18px,4.4vw,70px);border-radius:clamp(18px,2.2vw,32px);box-shadow:0 30px 80px rgba(0,0,0,.45);transform-origin:50% 0}
 
 .q-wi{transform-origin:50% 0}
 .q-wt{margin:0 0 clamp(28px,4.4vh,48px);text-align:center;font:400 clamp(30px,3.3vw,54px)/1 var(--sans);letter-spacing:-.02em}
@@ -148,6 +151,7 @@ nav.q-nav a.is-cur::before{transform:scale(1)}
 .q-fin{margin:clamp(40px,6vw,70px) 0 0;font:italic 400 clamp(44px,5vw,80px)/1 var(--serif);color:var(--q-blue)}
 @media(max-width:760px){.q-ng{grid-template-columns:1fr 1fr;gap:40px 22px}}
 html.q-mo .q-about{margin-top:60svh}
+@media(min-width:761px){html.q-mo .q-nums{margin-top:95svh}}
 .q-about{transform-origin:50% 0;position:relative;z-index:6;background:transparent;color:#fff;padding:clamp(60px,9vh,110px) clamp(18px,9vw,150px) clamp(80px,12vh,150px)}
 .q-al{margin:0 0 clamp(40px,7vh,90px);font:400 15px/1 var(--sans)}
 .q-al em{font:italic 400 1.1em var(--serif)}.q-al b{font-weight:400;color:var(--q-blue)}
@@ -931,9 +935,23 @@ if(matchMedia('(pointer:fine)').matches){const d=document.getElementById('qdot')
  addEventListener('pointerdown',()=>d.classList.add('down'));addEventListener('pointerup',()=>d.classList.remove('down'));
  document.documentElement.addEventListener('mouseleave',()=>d.classList.remove('on'));}
 
+/* ---- About slideshow: every frame cycles through photos from its gallery ---- */
+const SL=[['calm-10','calm-11','calm-08','calm-03'],['clarity-06','clarity-02','clarity-09','clarity-11'],['calm-01','calm-02','calm-05','calm-07'],['clarity-08','clarity-01','clarity-04','clarity-05'],
+ ['art-01','art-03','art-07','art-08'],['art-02','art-05','art-06','art-09'],['calm-06','calm-04','calm-09','clarity-07']];
+const slides=[...document.querySelectorAll('.q-vig')].map((v,i)=>{const im=v.querySelector('img');const w=document.createElement('span');w.className='q-sl';im.replaceWith(w);w.append(im);
+ const list=(SL[i]||[]).map(n=>`img/${n.split('-')[0]}/${n}.webp`);return{v,w,list,k:0}});
+const slideTo=o=>{if(o.list.length<2||o.busy)return;o.busy=true;o.k=(o.k+1)%o.list.length;const cur=o.w.querySelector('img:last-child'),nx=new Image();nx.alt='';nx.decoding='async';nx.src=o.list[o.k];
+ const go=()=>{o.w.append(nx);if(GS&&!still){GS.fromTo(nx,{clipPath:'inset(0% 0% 0% 100%)',scale:1.22},{clipPath:'inset(0% 0% 0% 0%)',scale:1.08,duration:1.25,ease:'expo.inOut',onComplete:()=>{cur.remove();o.busy=false}});GS.to(cur,{scale:1.02,xPercent:-6,duration:1.25,ease:'expo.inOut'})}else{cur.remove();o.busy=false}};
+ nx.decode?nx.decode().then(go,go):(nx.onload=go)};
+{let vis=false,tick=0;const ab=document.querySelector('.q-about');
+ new IntersectionObserver(es=>{vis=es[0].isIntersecting},{rootMargin:'100px'}).observe(ab);
+ /* preload the next photo of each frame, then change one frame at a time, round-robin */
+ setTimeout(()=>slides.forEach(o=>o.list.slice(1).forEach(src=>{const i=new Image();i.src=src})),4000);
+ if(!still)setInterval(()=>{if(!vis||document.hidden)return;slideTo(slides[tick%slides.length]);tick+=3},1100);}
+
 /* ---- About images drift toward the cursor (mouse/trackpad only) ---- */
 if(matchMedia('(pointer:fine)').matches&&!still){const ab=document.querySelector('.q-about');
- const items=[...document.querySelectorAll('.q-vig')].map((v,i)=>({v,img:v.querySelector('img'),m:9+((Math.abs(+v.dataset.s||.6)*10)|0)+(i%3)*3,x:0,y:0,tx:0,ty:0}));
+ const items=[...document.querySelectorAll('.q-vig')].map((v,i)=>({v,img:v.querySelector('.q-sl'),m:9+((Math.abs(+v.dataset.s||.6)*10)|0)+(i%3)*3,x:0,y:0,tx:0,ty:0}));
  let on=false,raf=0;
  const loop=()=>{let moving=false;items.forEach(o=>{o.x+=(o.tx-o.x)*.09;o.y+=(o.ty-o.y)*.09;if(Math.abs(o.tx-o.x)>.05||Math.abs(o.ty-o.y)>.05)moving=true;
    o.v.style.translate=`${o.x.toFixed(2)}px ${o.y.toFixed(2)}px`;if(o.img)o.img.style.translate=`${(-o.x*.35).toFixed(2)}px ${(-o.y*.35).toFixed(2)}px`});
@@ -1003,10 +1021,10 @@ const buildScroll=()=>{
  GS.from('#work .q-card',{y:90,opacity:0,duration:1.1,ease:'expo.out',stagger:.1,scrollTrigger:{trigger:'#g-work',start:'top 88%'}});
  GS.from('#work .q-card .q-th',{clipPath:'inset(100% 0% 0% 0%)',duration:1.2,ease:'expo.inOut',stagger:.1,scrollTrigger:{trigger:'#g-work',start:'top 88%'}});
  /* Selected work holds on screen for a beat before the next page arrives (desktop) */
- if(innerWidth>760)ST.create({trigger:'.q-work',start:'top top',end:'+=90%',pin:true,pinSpacing:true,anticipatePin:1});
+ if(innerWidth>760)ST.create({trigger:'.q-work',start:'top top',endTrigger:'.q-nums',end:'top top',pin:true,pinSpacing:false,anticipatePin:1});
  /* nav turns dark over the light work page */
  /* work → about: the work page sinks back as About rises over it */
- if(innerWidth>760)GS.to('#qwslide',{scale:.92,opacity:.25,yPercent:4,ease:'none',scrollTrigger:{trigger:'.q-nums',start:'top bottom',end:'top top',scrub:true}});
+ if(innerWidth>760)GS.to('#qwslide',{scale:.84,opacity:0,ease:'power1.in',scrollTrigger:{trigger:'.q-nums',start:'top 175%',end:'top 102%',scrub:true}});
  /* numbers: heading rises, rules draw, figures count up */
  GS.from('#qnh .w>*',{yPercent:110,duration:1,ease:'expo.out',stagger:.1,scrollTrigger:{trigger:'#qnh',start:'top 82%'}});
  document.querySelectorAll('.q-n').forEach((n,i)=>{const st=n.querySelector('strong'),N=+st.dataset.n,S=st.dataset.s,o={v:0};
@@ -1023,7 +1041,7 @@ const buildScroll=()=>{
 
  /* about: images drift at different speeds, headings rise, images sharpen */
  document.querySelectorAll('.q-vig').forEach(v=>{const s=+v.dataset.s||0;GS.fromTo(v,{y:s*70},{y:-s*70,ease:'none',scrollTrigger:{trigger:v,start:'top bottom',end:'bottom top',scrub:true}});
-  GS.from(v.querySelector('img'),{scale:1.2,opacity:0,duration:1.4,ease:'power3.out',scrollTrigger:{trigger:v,start:'top 92%'}})});
+  GS.from(v.querySelector('.q-sl'),{scale:1.2,opacity:0,duration:1.4,ease:'power3.out',scrollTrigger:{trigger:v,start:'top 92%'}})});
  document.querySelectorAll('.q-hd').forEach(h=>GS.from(h.querySelectorAll('.ln>span'),{yPercent:105,duration:1.1,ease:'expo.out',stagger:.08,scrollTrigger:{trigger:h,start:'top 88%'}}));
  document.querySelectorAll('.q-tx').forEach(t=>GS.from(t,{y:30,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:t,start:'top 90%'}}));
  GS.from('.q-al>*',{yPercent:100,opacity:0,duration:.9,stagger:.08,scrollTrigger:{trigger:'.q-al',start:'top 85%'}});
