@@ -189,7 +189,10 @@ html.ovl #qsb{display:none}
 .q-fin{margin:clamp(40px,6vw,70px) 0 0;font:italic 400 clamp(44px,5vw,80px)/1 var(--serif);color:var(--q-blue)}
 @media(max-width:760px){.q-ng{grid-template-columns:1fr 1fr;gap:40px 22px}}
 html.q-mo .q-about{margin-top:14svh}
-@media(min-width:761px){html.q-mo .q-nums{margin-top:calc(18svh + var(--stk,0svh))}}
+@media(min-width:761px){html.q-mo .q-nums{margin-top:18svh}}
+/* curtain: on desktop "In numbers" waits, still, under the work panel, which lifts off it */
+.q-nshade{position:absolute;inset:0;z-index:2;background:#000;opacity:0;pointer-events:none}
+@media(min-width:761px){html.q-mo .q-nums{margin-top:-100svh;z-index:4}html.q-mo .q-about{margin-top:114svh}html.q-mo .q-work{box-shadow:0 50px 90px rgba(0,0,0,.7)}}
 .q-about{transform-origin:50% 0;position:relative;z-index:6;background:transparent;color:#fff;padding:clamp(60px,9vh,110px) clamp(18px,9vw,150px) clamp(80px,12vh,150px)}
 .q-al{margin:0 0 clamp(40px,7vh,90px);text-align:left;font:400 clamp(30px,3.3vw,54px)/1 var(--sans);letter-spacing:-.02em}
 .q-al>*{display:inline-block}.q-al em{font:italic 400 1.08em var(--serif);letter-spacing:0}.q-al b{font-weight:400;color:var(--q-blue)}
@@ -329,7 +332,7 @@ html.static .q-tv{display:none}html.static .q-work{margin-top:0}html.static #pre
  </div>
 </section>
 
-<section class="q-nums" id="numbers">
+<section class="q-nums" id="numbers"><i class="q-nshade" aria-hidden="true"></i>
   <h2 class="q-nh" id="qnh"><span class="w"><span>In</span></span> <span class="w"><em>numbers</em></span></h2>
   <div class="q-ng">
     <div class="q-n"><strong data-n="40" data-s="+">40+</strong><p><b>Learning simulations</b>: visual assets and branding I own at Zeus Learning.</p></div>
@@ -1124,10 +1127,16 @@ const buildScroll=()=>{
  /* nav turns dark over the light work page */
  /* work → about: the work page sinks back as About rises over it */
  /* numbers: heading rises, rules draw, figures count up */
- GS.from('#qnh .w>*',{yPercent:110,opacity:0,duration:1.6,ease:'expo.out',stagger:.16,scrollTrigger:{trigger:'#qnh',start:'top 82%'}});
+ const DSK=innerWidth>760,nT=DSK?{trigger:'.q-work',start:'bottom 36%'}:{trigger:'.q-ng',start:'top 85%'};
+ /* parallax hand-off from Selected work to In numbers */
+ if(DSK){const rv={trigger:'.q-work',start:'bottom bottom',end:'bottom top',scrub:true};
+  GS.fromTo('.q-nshade',{opacity:.8},{opacity:0,ease:'power1.out',scrollTrigger:{...rv,end:'bottom 20%'}});
+  GS.fromTo('.q-nh,.q-ng',{y:70},{y:0,ease:'none',scrollTrigger:rv})}
+ else GS.fromTo('.q-nh,.q-ng',{y:60},{y:0,ease:'none',scrollTrigger:{trigger:'.q-nums',start:'top bottom',end:'top top',scrub:true}});
+ GS.from('#qnh .w>*',{yPercent:110,opacity:0,duration:1.6,ease:'expo.out',stagger:.16,scrollTrigger:DSK?nT:{trigger:'#qnh',start:'top 82%'}});
  document.querySelectorAll('.q-n').forEach((n,i)=>{const st=n.querySelector('strong'),N=+st.dataset.n,S=st.dataset.s,o={v:0};
-  GS.from(n.querySelector('p'),{y:24,opacity:0,duration:1,ease:'power3.out',delay:.3+i*.1,scrollTrigger:{trigger:'.q-ng',start:'top 85%'}});
-  st.textContent='0'+S;GS.to(o,{v:N,duration:1.8,ease:'power3.out',delay:i*.1,scrollTrigger:{trigger:'.q-ng',start:'top 85%'},onUpdate:()=>st.textContent=Math.round(o.v)+S})});
+  GS.from(n.querySelector('p'),{y:24,opacity:0,duration:1,ease:'power3.out',delay:.3+i*.1,scrollTrigger:nT});
+  st.textContent='0'+S;GS.to(o,{v:N,duration:1.8,ease:'power3.out',delay:i*.1,scrollTrigger:nT,onUpdate:()=>st.textContent=Math.round(o.v)+S})});
  /* numbers → about: the numbers page sinks back as About slides over it */
  /* In numbers holds; then About rises over it while it fades and shrinks into the background */
  ST.create({trigger:'.q-nums',start:'top top',endTrigger:'.q-about',end:'top top',pin:true,pinSpacing:false,anticipatePin:1});
