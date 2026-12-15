@@ -254,6 +254,11 @@ button.q-vig{padding:0;border:0;cursor:pointer}
  .q-grid{max-width:none;gap:16px;--tab:52px}
  .q-card{position:sticky;top:calc(66px + var(--i)*var(--tab))}
 }
+/* fine grain on the blue Selected work panel only (cards sit above it) */
+.q-wslide{position:relative;overflow:clip}
+.q-wslide::before{content:"";position:absolute;inset:-50%;z-index:0;pointer-events:none;background:var(--qgrain) 0 0/150px 150px;opacity:.45;animation:qgrain 1s steps(1) infinite}
+.q-wi{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.q-wslide::before{animation:none}}
 /* mobile */
 @media(max-width:760px){
  .q-pg{display:block;max-width:32ch;font-size:clamp(17px,5vw,22px);line-height:1.62}
@@ -1074,7 +1079,7 @@ const nav=document.getElementById('qnav');
 /* ---- cinematic layer ---- */
 (()=>{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),im=x.createImageData(160,160),d=im.data;
  for(let i=0;i<d.length;i+=4){const v=Math.random()<.5?0:255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=Math.random()*34|0}
- x.putImageData(im,0,0);document.querySelector('#qcine .gr').style.backgroundImage='url('+c.toDataURL()+')'})();
+ x.putImageData(im,0,0);const gu='url('+c.toDataURL()+')';document.querySelector('#qcine .gr').style.backgroundImage=gu;document.documentElement.style.setProperty('--qgrain',gu)})();
 const cineScroll=()=>{const gr=document.querySelector('#qcine .gr');
  /* no grain over Selected work */
  ST.create({trigger:'.q-work',start:'top 60%',endTrigger:'.q-nums',end:innerWidth>760?'top 50%':'top 12%',onToggle:t=>gr.classList.toggle('off',t.isActive)});
