@@ -145,11 +145,11 @@ html.ovl #qsb{display:none}
 @keyframes qjit{0%,93%,100%{translate:0 0}94%{translate:-1.2% 0}95%{translate:.8% 0}96%{translate:0 0}}
 .q-glass{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 28% 16%,rgba(255,255,255,.12),transparent 42%);box-shadow:inset 0 0 calc(var(--bw)*.05) rgba(0,0,0,.9)}
 /* work */
-.q-work{position:relative;z-index:5;margin-top:-100svh;min-height:100svh;background:linear-gradient(#000 0%,#000 30%,#000120 52%,#00003e 72%,#000064 100%) top/100% 100svh no-repeat,#000064;padding:clamp(64px,9vh,86px) clamp(14px,3.2vw,48px) clamp(24px,4vh,44px)}
+.q-work{position:relative;z-index:5;margin-top:-100svh;min-height:100svh;background:linear-gradient(#000 0%,#000 30%,#000120 52%,#00003e 72%,#000064 100%) top/100% 100svh no-repeat,#000064;padding:var(--wpt) clamp(14px,3.2vw,48px) var(--wpb)}
 .q-wfake{position:absolute;inset:0;z-index:5;pointer-events:none;visibility:hidden}
-.q-wfake{padding:clamp(64px,9vh,86px) clamp(14px,3.2vw,48px) clamp(24px,4vh,44px)}
+.q-wfake{padding:var(--wpt) clamp(14px,3.2vw,48px) var(--wpb)}
 .q-wfake .q-wslide{min-height:100%}
-.q-wslide{transform-origin:50% 50%;min-height:calc(100svh - clamp(64px,9vh,86px) - clamp(24px,4vh,44px));background:var(--q-paper);color:#111;display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,5vh,60px) clamp(18px,4.4vw,70px);border-radius:clamp(2px,1vw,14px);box-shadow:0 30px 80px rgba(0,0,0,.45);transform-origin:50% 0}
+.q-wslide{transform-origin:50% 50%;min-height:calc(100svh - var(--wpt) - var(--wpb));background:var(--q-paper);color:#111;display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,5vh,60px) clamp(18px,4.4vw,70px);border-radius:clamp(2px,1vw,14px);box-shadow:0 30px 80px rgba(0,0,0,.45);transform-origin:50% 0}
 
 .q-wi{transform-origin:50% 0}
 .q-wt{margin:0 0 clamp(28px,4.4vh,48px);text-align:center;font:400 clamp(30px,3.3vw,54px)/1 var(--sans);letter-spacing:-.02em}
@@ -227,6 +227,9 @@ button.q-vig{padding:0;border:0;cursor:pointer}
 #toast.on{transform:translate(-50%,0);visibility:visible}
 .bit{position:fixed;pointer-events:none;z-index:85;will-change:transform}
 /* Selected work: blue panel, project cards that stack over each other */
+:root{--wpt:clamp(64px,9vh,86px);--wpb:clamp(24px,4vh,44px)}
+@media(min-width:761px){:root{--wpt:clamp(54px,7vh,72px);--wpb:clamp(12px,2vh,22px)}}
+.q-card::before{content:"";position:absolute;inset:0;z-index:3;background:var(--q-blue);opacity:var(--qgh,0);pointer-events:none}
 .q-wslide{background:var(--q-blue);color:#fff;justify-content:flex-start}
 .q-wt em{color:#fff}.q-wt .w>span:not(:has(em)){color:#05105a}
 .q-wi{display:flex;flex-direction:column;flex:1;min-height:0}
@@ -241,14 +244,17 @@ button.q-vig{padding:0;border:0;cursor:pointer}
 .q-card:hover .q-pl,.q-card:focus-visible .q-pl{background:var(--q-blue);color:#fff}.q-card:hover .q-pl i{transform:translateX(3px)}
 .q-card .q-th{aspect-ratio:16/10;background:#d7d8d2}
 @media(min-width:761px){
- .q-wslide{height:calc(100svh - clamp(64px,9vh,86px) - clamp(24px,4vh,44px));min-height:0}
- .q-wt{margin-bottom:clamp(22px,3.6vh,40px)}
+ .q-wslide{height:calc(100svh - var(--wpt) - var(--wpb));min-height:0}
+ .q-wt{margin-bottom:clamp(14px,2.4vh,28px)}
  .q-card{flex-direction:row;min-height:min(62vh,520px)}
  .q-ctx{flex:0 0 48%}.q-card .q-th{flex:1;aspect-ratio:auto}
  html.q-mo .q-grid{display:block;position:relative;flex:1;min-height:0;overflow:hidden;border-radius:clamp(2px,.7vw,10px)}
- .q-grid{width:min(100%,calc((100svh - clamp(64px,9vh,86px) - clamp(24px,4vh,44px) - 2*clamp(28px,5vh,60px) - clamp(30px,3.3vw,54px) - clamp(22px,3.6vh,40px) - 2*clamp(54px,7.2vh,72px) - clamp(12px,2vh,18px) - 25px)*1.5));margin-inline:auto}
+ .q-grid{width:var(--qsw,min(100%,calc((100svh - var(--wpt) - var(--wpb) - 2*clamp(28px,5vh,60px) - clamp(30px,3.3vw,54px) - clamp(22px,3.6vh,40px) - 2*clamp(54px,7.2vh,72px) - clamp(12px,2vh,18px) - 25px)*1.5)));margin-inline:auto}
  html.q-mo .q-card{position:absolute;left:0;right:0;top:calc(var(--i)*var(--tab));height:calc(100% - (var(--n) - 1)*var(--tab));min-height:0}
- .q-wfake .q-card:not(:first-child){visibility:hidden}
+ .q-wfake .q-card:nth-child(n+3){visibility:hidden}
+ .q-wslide{padding-top:clamp(14px,2.2vh,26px);padding-bottom:34px}
+ .q-grid{--tab:clamp(50px,6.6vh,66px)}
+ .q-wi .q-cnt{position:absolute;left:50%;bottom:-30px;margin:0;transform:translateX(-50%)}
 }
 @media(max-width:760px){
  .q-grid{max-width:none;gap:16px;--tab:52px}
@@ -1114,12 +1120,21 @@ const buildScroll=()=>{
  GS.fromTo(wfake,{xPercent:100},{xPercent:0,ease:'power2.inOut',scrollTrigger:{trigger:'.q-work',start:'top bottom',end:'top top',scrub:true,
   onUpdate:s=>swap(s.progress>=.999),onLeave:()=>swap(true),onEnterBack:()=>swap(false),onLeaveBack:()=>swap(false)}});
 
- /* Selected work: each project card slides up over the previous one, leaving its title strip showing */
+ /* Selected work: each project card slides up over the previous one, leaving its title strip showing.
+    The next card waits as a faint silhouette peeking up from the bottom. */
  if(innerWidth>760){const stage=document.getElementById('g-work'),cs=[...stage.querySelectorAll('.q-card')],n=cs.length;
   document.documentElement.style.setProperty('--stk',((n-1)*60)+'svh');
+  const tab=()=>cs[1].offsetTop,yPk=c=>stage.clientHeight-c.offsetTop-tab()*.85,yHd=c=>stage.clientHeight-c.offsetTop+90,GH=.55;
+  /* card size: as large as the panel allows, a little wider than 3:2 */
+  const size=()=>{const wi=stage.parentElement.clientWidth,h=stage.clientHeight-(n-1)*tab();document.documentElement.style.setProperty('--qsw',Math.round(Math.min(wi,h*1.65))+'px');
+   const cl=[...document.querySelectorAll('#qwfake .q-card')];if(cl[1]){cl[1].style.transform=`translateY(${yPk(cs[1])}px)`;cl[1].style.setProperty('--qgh',GH)}};
+  size();ST.addEventListener('refreshInit',size);
   const stl=GS.timeline({scrollTrigger:{trigger:'.q-work',start:'top top',end:()=>'+='+(n-1)*.6*innerHeight,scrub:.4,invalidateOnRefresh:true},onUpdate:()=>window.qcnCalc&&qcnCalc()});
-  cs.slice(1).forEach((c,k)=>{stl.fromTo(c,{y:()=>stage.clientHeight-c.offsetTop+90},{y:0,ease:'power2.inOut',duration:1},k*1.2)
-   .to(cs[k],{'--qdim':.1,ease:'none',duration:1},k*1.2)});
+  cs.forEach((c,j)=>{if(!j)return;const at=(j-1)*1.2;
+   if(j>1)stl.fromTo(c,{y:()=>yHd(c),'--qgh':GH},{y:()=>yPk(c),'--qgh':GH,ease:'power2.out',duration:.8},at-1.2+.25);
+   stl.fromTo(c,{y:()=>yPk(c)},{y:0,ease:'power2.inOut',duration:1,immediateRender:j===1},at)
+    .fromTo(c,{'--qgh':GH},{'--qgh':0,ease:'power1.out',duration:.45,immediateRender:j===1},at)
+    .to(cs[j-1],{'--qdim':.1,ease:'none',duration:1},at)});
   stl.to({},{duration:.2})}
 
  /* "1 of 3" counter follows whichever card is in front */
