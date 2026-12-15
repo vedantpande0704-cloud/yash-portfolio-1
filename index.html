@@ -192,7 +192,7 @@ html.q-mo .q-about{margin-top:14svh}
 @media(min-width:761px){html.q-mo .q-nums{margin-top:18svh}}
 /* curtain: on desktop "In numbers" waits, still, under the work panel, which lifts off it */
 .q-nshade{position:absolute;inset:0;z-index:2;background:#000;opacity:0;pointer-events:none}
-@media(min-width:761px){html.q-mo .q-nums{margin-top:-100svh;z-index:4}html.q-mo .q-about{margin-top:114svh}html.q-mo .q-work{box-shadow:0 50px 90px rgba(0,0,0,.7)}}
+html.q-mo .q-nums{margin-top:-100svh;z-index:4}html.q-mo .q-about{margin-top:114svh}html.q-mo .q-work{box-shadow:0 50px 90px rgba(0,0,0,.7)}
 .q-about{transform-origin:50% 0;position:relative;z-index:6;background:transparent;color:#fff;padding:clamp(60px,9vh,110px) clamp(18px,9vw,150px) clamp(80px,12vh,150px)}
 .q-al{margin:0 0 clamp(40px,7vh,90px);text-align:left;font:400 clamp(30px,3.3vw,54px)/1 var(--sans);letter-spacing:-.02em}
 .q-al>*{display:inline-block}.q-al em{font:italic 400 1.08em var(--serif);letter-spacing:0}.q-al b{font-weight:400;color:var(--q-blue)}
@@ -1128,7 +1128,7 @@ const buildScroll=()=>{
  /* nav turns dark over the light work page */
  /* work → about: the work page sinks back as About rises over it */
  /* numbers: heading rises, rules draw, figures count up */
- const DSK=innerWidth>760,nT=DSK?{trigger:'.q-work',start:'bottom 36%'}:{trigger:'.q-ng',start:'top 85%'};
+ const DSK=true,nT={trigger:'.q-work',start:innerWidth>760?'bottom 36%':'bottom 92%'};
  /* parallax hand-off from Selected work to In numbers */
  if(DSK){const rv={trigger:'.q-work',start:'bottom bottom',end:'bottom top',scrub:true};
   GS.fromTo('.q-nshade',{opacity:.8},{opacity:0,ease:'power1.out',scrollTrigger:{...rv,end:'bottom 20%'}});
