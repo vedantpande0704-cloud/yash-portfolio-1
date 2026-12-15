@@ -1235,6 +1235,24 @@ if(motion){
  /* native browser scrolling (instant response on mouse wheel); in-page links glide smoothly */
  document.querySelectorAll('a[href^="#"]').forEach(a=>{const h=a.getAttribute('href');if(h==='#resume'||h==='#')return;a.addEventListener('click',e=>{const t=h==='#top'?null:document.querySelector(h);if(h!=='#top'&&!t)return;e.preventDefault();scrollTo({top:t?t.getBoundingClientRect().top+scrollY:0,behavior:'smooth'})})});
  scrollTo(0,0);
+/* ---- name glitch: now and then one letter of "Yash Pande" flickers into Crafty Girls and back ---- */
+(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const chs=[...document.querySelectorAll('#qh1 .ch')],ALT="'Crafty Girls',cursive",RGB='-.05em 0 rgba(255,40,110,.9),.05em 0 rgba(40,220,255,.9)';
+ const pref=chs.filter(c=>/[ahP]/.test(c.textContent));let busy=false;
+ const swap=(c,alt)=>{c.style.fontFamily=alt?ALT:'';c.style.letterSpacing=alt?'0':'';c.style.fontSize=alt?'.74em':''};
+ const glitch=c=>{busy=true;const w=c.getBoundingClientRect().width;c.style.width=w+'px';c.style.textAlign='center';
+  const g=GS.timeline({onComplete:()=>{swap(c,false);GS.set(c,{clearProps:'x,skewX,textShadow,width,textAlign'});busy=false}});
+  /* glitch in: flicker between the two fonts */
+  [1,0,1,0,1].forEach((a,i)=>g.call(()=>swap(c,a),null,i*.06));
+  g.to(c,{keyframes:[{x:-6,skewX:12,textShadow:RGB,duration:.05},{x:5,skewX:-8,duration:.05},{x:-2,skewX:3,duration:.05},{x:0,skewX:0,textShadow:'none',duration:.08}],ease:'none'},0)
+  /* hold in Crafty Girls, then glitch back */
+   .addLabel('out','+=.75');
+  [0,1,0].forEach((a,i)=>g.call(()=>swap(c,a),null,`out+=${i*.06}`));
+  g.to(c,{keyframes:[{x:5,skewX:-10,textShadow:RGB,duration:.05},{x:-4,skewX:6,duration:.05},{x:0,skewX:0,textShadow:'none',duration:.08}],ease:'none'},'out')};
+ const tick=()=>{setTimeout(tick,1800+Math.random()*1700);
+  if(busy||document.hidden||document.documentElement.classList.contains('q-lock')||scrollY>innerHeight*.25)return;
+  const pool=Math.random()<.7&&pref.length?pref:chs;glitch(pool[Math.random()*pool.length|0])};
+ setTimeout(tick,2500)})();
  if(still){pre.remove();GS.set('#qh1 .ch',{yPercent:0});buildScroll()}else intro();
 }else{pre.remove()}
 
