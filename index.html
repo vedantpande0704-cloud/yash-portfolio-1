@@ -1138,16 +1138,22 @@ const buildScroll=()=>{
   const stl=GS.timeline({scrollTrigger:{trigger:'.q-work',start:'top top',end:()=>'+='+(n-1)*.65*innerHeight,scrub:.5,invalidateOnRefresh:true},onUpdate:()=>window.qcnCalc&&qcnCalc()});
   stl.fromTo(deck,{y:()=>dY(0),autoAlpha:1},{y:()=>dY(0),autoAlpha:1,duration:.15},0);
   cs.forEach((c,j)=>{if(!j)return;const at=.15+(j-1)*1.35;
-   stl.fromTo(c,{y:()=>yHd(c)},{y:0,ease:'power2.inOut',duration:1},at)
-    .fromTo(cs[j-1].querySelector('.q-dm'),{opacity:0},{opacity:.1,ease:'none',duration:1},at);
+   stl.fromTo(cs[j-1].querySelector('.q-dm'),{opacity:0},{opacity:.1,ease:'none',duration:1},at);
    if(j<n-1)stl.fromTo(deck,{y:()=>dY(j-1)},{y:()=>dY(j),ease:'power2.inOut',duration:1},at);
    else stl.fromTo(deck,{autoAlpha:1},{autoAlpha:0,ease:'none',duration:.5},at+.3)});
-  stl.to({},{duration:.35})}
+  stl.to({},{duration:.35});
+  /* genie, like the Mac Dock: each card pours up out of the deck edge through a narrowing funnel, and back down into it */
+  const N=18,AT=j=>.15+(j-1)*1.35;
+  const genie=(c,p)=>{c._g=p;if(p>=.999){if(c._d!==1){c._d=1;GS.set(c,{y:0,scaleX:1,scaleY:1,rotationX:0,opacity:1,visibility:'visible'})}return}c._d=0;
+   const j=cs.indexOf(c),y0=11-tab(),sy=1-Math.pow(1-p,2.6),sx=1-Math.pow(1-Math.min(1,p*1.15),1.7)*.86;
+   GS.set(c,{transformOrigin:'50% 100%',transformPerspective:1100,y:y0*(1-Math.pow(p,.8)),scaleY:.03+.97*sy,scaleX:Math.max(.14,sx),rotationX:-48*Math.pow(1-p,1.5),opacity:Math.min(1,.35+p*2),visibility:p<=.002?'hidden':'visible'})};
+  const draw=()=>{const tm=stl.time();cs.forEach((c,j)=>{if(j)genie(c,Math.min(1,Math.max(0,(tm-AT(j))/1)))})};
+  stl.eventCallback('onUpdate',()=>{draw();window.qcnCalc&&qcnCalc()});draw();ST.addEventListener('refresh',draw)}
 
  /* "1 of 3" counter follows whichever card is in front */
  {const num=document.querySelector('#qwslide .q-cnn'),cs=[...document.querySelectorAll('#g-work .q-card')];let cur=1;
   const show=i=>{if(i===cur)return;cur=i;GS.to(num,{opacity:0,y:-6,duration:.14,ease:'power1.in',overwrite:true,onComplete:()=>{num.textContent=i;GS.fromTo(num,{opacity:0,y:6},{opacity:1,y:0,duration:.26,ease:'power2.out'})}})};
-  const calc=()=>{let a=1;if(innerWidth>760){const h=document.getElementById('g-work').clientHeight;cs.forEach((c,i)=>{if(i&&GS.getProperty(c,'y')<h*.45)a=i+1})}
+  const calc=()=>{let a=1;if(innerWidth>760){const h=document.getElementById('g-work').clientHeight;cs.forEach((c,i)=>{if(i&&(c._g!==undefined?c._g>=.5:GS.getProperty(c,'y')<h*.45))a=i+1})}
    else cs.forEach((c,i)=>{const t=parseFloat(getComputedStyle(c).top);if(i&&c.getBoundingClientRect().top<=t+innerHeight*.25)a=i+1});show(a)};
   window.qcnCalc=calc;let rq=0;addEventListener('scroll',()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;calc()})},{passive:true});ST.addEventListener('refresh',calc)}
  /* Selected work holds on screen for a beat before the next page arrives (desktop) */
