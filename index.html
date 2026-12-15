@@ -235,8 +235,8 @@ button.q-vig{padding:0;border:0;cursor:pointer}
 .q-wi{display:flex;flex-direction:column;flex:1;min-height:0}
 .q-grid{display:flex;flex-direction:column;gap:18px;--tab:clamp(54px,7.2vh,72px)}
 .q-card{position:relative;display:flex;flex-direction:column;padding:0;border:0;font:inherit;background:var(--q-paper);color:#111;border-radius:clamp(2px,.7vw,10px);overflow:hidden;box-shadow:0 -14px 40px rgba(0,10,60,.22);text-align:left}
-.q-card::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--qdim,0);pointer-events:none}
-.q-card::before{content:"";position:absolute;inset:0;z-index:3;background:#dfe0da;opacity:var(--qblank,0);pointer-events:none}
+.q-dm{position:absolute;inset:0;z-index:3;background:#000;opacity:0;pointer-events:none;will-change:opacity}
+.q-deck{display:none}
 .q-ctx{display:flex;flex-direction:column;align-items:flex-start;padding:calc(var(--tab)*.3) clamp(20px,2.8vw,44px) clamp(22px,4vh,40px)}
 .q-cn{font:500 clamp(21px,1.8vw,29px)/1.1 var(--sans);letter-spacing:-.01em;color:#141414}
 .q-cd{margin-top:clamp(12px,2vh,20px);max-width:38ch;font:400 clamp(14px,1vw,16px)/1.55 var(--sans);color:#6d6d66}
@@ -251,8 +251,9 @@ button.q-vig{padding:0;border:0;cursor:pointer}
  .q-ctx{flex:0 0 48%}.q-card .q-th{flex:1;aspect-ratio:auto}
  html.q-mo .q-grid{display:block;position:relative;flex:1;min-height:0;overflow:hidden;border-radius:clamp(2px,.7vw,10px)}
  .q-grid{width:var(--qsw,min(100%,calc((100svh - var(--wpt) - var(--wpb) - 2*clamp(28px,5vh,60px) - clamp(30px,3.3vw,54px) - clamp(22px,3.6vh,40px) - 2*clamp(54px,7.2vh,72px) - clamp(12px,2vh,18px) - 25px)*1.5)));margin-inline:auto}
- html.q-mo .q-card{transform-origin:50% 100%;position:absolute;left:0;right:0;top:calc(var(--i)*var(--tab));height:calc(100% - (var(--n) - 1)*var(--tab));min-height:0}
- .q-wfake .q-card:nth-child(n+3){visibility:hidden}
+ html.q-mo .q-card{will-change:transform;position:absolute;left:0;right:0;top:calc(var(--i)*var(--tab));height:calc(100% - (var(--n) - 1)*var(--tab));min-height:0}
+ .q-wfake .q-card~.q-card{visibility:hidden}
+ html.q-mo .q-deck{display:block;position:absolute;left:3%;right:3%;top:0;height:40px;background:#dcddd7;border-radius:0 0 clamp(2px,.7vw,10px) clamp(2px,.7vw,10px);z-index:0;will-change:transform,opacity}
  .q-wslide{padding-top:clamp(14px,2.2vh,26px);padding-bottom:34px}
  .q-grid{--tab:clamp(50px,6.6vh,66px)}
  .q-wi .q-cnt{position:absolute;left:50%;bottom:-30px;margin:0;transform:translateX(-50%)}
@@ -985,7 +986,7 @@ const frame=document.getElementById('qframe');
 document.querySelectorAll('.q-h1 .ch').forEach(w=>{w.outerHTML=[...w.textContent].map(c=>`<span class="ch">${c}</span>`).join('')});
 
 /* ---- work cards ---- */
-const card=(p,i)=>`<button class="q-card card" data-id="${p.id}" style="--i:${i}" aria-label="${p.t}: show case study"><span class="q-ctx"><span class="q-cn">${p.t}</span><span class="q-cd">${p.d}</span><span class="q-pl">Show case study <i>→</i></span></span><span class="q-th">${p.thumb?`<img src="${p.thumb}" alt="" style="object-position:${p.tpos||'50% 50%'}" loading="lazy">`:art[p.art]}</span></button>`;
+const card=(p,i)=>`<button class="q-card card" data-id="${p.id}" style="--i:${i}" aria-label="${p.t}: show case study"><span class="q-ctx"><span class="q-cn">${p.t}</span><span class="q-cd">${p.d}</span><span class="q-pl">Show case study <i>→</i></span></span><i class="q-dm"></i><span class="q-th">${p.thumb?`<img src="${p.thumb}" alt="" style="object-position:${p.tpos||'50% 50%'}" loading="lazy">`:art[p.art]}</span></button>`;
 document.getElementById('g-work').innerHTML=all.map(card).join('');document.getElementById('g-work').style.setProperty('--n',all.length);document.querySelectorAll('.q-cnt-t').forEach(e=>e.textContent=all.length);
 {const c=document.getElementById('qwslide').cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
  c.querySelectorAll('.card').forEach(e=>{e.classList.remove('card');e.removeAttribute('data-id');e.tabIndex=-1});document.getElementById('qwfake').append(c)}
@@ -1122,31 +1123,31 @@ const buildScroll=()=>{
   onUpdate:s=>swap(s.progress>=.999),onLeave:()=>swap(true),onEnterBack:()=>swap(false),onLeaveBack:()=>swap(false)}});
 
  /* Selected work: each project card slides up over the previous one, leaving its title strip showing.
-    The next card waits tucked under the front one, its edge just showing, like a deck of cards. */
+    A thin deck edge under the front card hints that another card is waiting. */
  if(innerWidth>760){const stage=document.getElementById('g-work'),cs=[...stage.querySelectorAll('.q-card')],n=cs.length;
-  document.documentElement.style.setProperty('--stk',((n-1)*70)+'svh');
-  const tab=()=>cs[1].offsetTop,yHd=c=>stage.clientHeight-c.offsetTop+60,dk=()=>11-tab(),DS=.94;
+  document.documentElement.style.setProperty('--stk',((n-1)*65)+'svh');
+  const tab=()=>cs[1].offsetTop,H=()=>cs[0].offsetHeight,yHd=c=>stage.clientHeight-c.offsetTop+70,dY=k=>k*tab()+H()-29;
+  /* deck edge: one strip, cloned into the stand-in too */
+  const mk=st=>{const d=document.createElement('i');d.className='q-deck';d.setAttribute('aria-hidden','true');st.prepend(d);return d};
+  const deck=mk(stage),fst=document.querySelector('#qwfake .q-grid'),fdeck=fst?mk(fst):null;
   /* card size: as large as the panel allows, a little wider than 3:2 */
   const size=()=>{const wi=stage.parentElement.clientWidth,h=stage.clientHeight-(n-1)*tab();document.documentElement.style.setProperty('--qsw',Math.round(Math.min(wi,h*1.65))+'px');
-   const cl=[...document.querySelectorAll('#qwfake .q-card')];if(cl[1]){cl[0].style.zIndex=1;cl[1].style.zIndex=0;cl[1].style.transform=`translateY(${dk()}px) scale(${DS})`;cl[1].style.setProperty('--qdim',.06);cl[1].style.setProperty('--qblank',1)}};
+   if(fdeck)fdeck.style.transform=`translateY(${dY(0)}px)`};
   size();ST.addEventListener('refreshInit',size);
-  cs.forEach((c,j)=>GS.set(c,j?{y:dk,scale:DS,'--qdim':.06,'--qblank':1,zIndex:0,autoAlpha:j===1?1:0}:{zIndex:1}));
-  const stl=GS.timeline({scrollTrigger:{trigger:'.q-work',start:'top top',end:()=>'+='+(n-1)*.7*innerHeight,scrub:.4,invalidateOnRefresh:true},onUpdate:()=>window.qcnCalc&&qcnCalc()});
-  const IR={immediateRender:false};
-  cs.forEach((c,j)=>{if(!j)return;const at=.3+(j-1)*1.75;
-   /* slips out from under the deck ... */
-   stl.fromTo(c,{y:dk,scale:DS,'--qdim':.06,'--qblank':1},{y:()=>yHd(c),scale:1,'--qdim':0,'--qblank':0,duration:.4,ease:'power1.in',...IR},at)
-   /* ... comes to the front and slides up over the stack */
-    .set(c,{zIndex:j+1},at+.4)
-    .fromTo(c,{y:()=>yHd(c)},{y:0,duration:.8,ease:'power2.out',...IR},at+.4)
-    .fromTo(cs[j-1],{'--qdim':0},{'--qdim':.1,duration:.8,ease:'none',...IR},at+.4);
-   if(cs[j+1])stl.fromTo(cs[j+1],{autoAlpha:0},{autoAlpha:1,duration:.3,ease:'none',...IR},at+1.1)});
+  cs.forEach((c,j)=>{c.style.zIndex=j+1});
+  const stl=GS.timeline({scrollTrigger:{trigger:'.q-work',start:'top top',end:()=>'+='+(n-1)*.65*innerHeight,scrub:.5,invalidateOnRefresh:true},onUpdate:()=>window.qcnCalc&&qcnCalc()});
+  stl.fromTo(deck,{y:()=>dY(0),autoAlpha:1},{y:()=>dY(0),autoAlpha:1,duration:.15},0);
+  cs.forEach((c,j)=>{if(!j)return;const at=.15+(j-1)*1.35;
+   stl.fromTo(c,{y:()=>yHd(c)},{y:0,ease:'power2.inOut',duration:1},at)
+    .fromTo(cs[j-1].querySelector('.q-dm'),{opacity:0},{opacity:.1,ease:'none',duration:1},at);
+   if(j<n-1)stl.fromTo(deck,{y:()=>dY(j-1)},{y:()=>dY(j),ease:'power2.inOut',duration:1},at);
+   else stl.fromTo(deck,{autoAlpha:1},{autoAlpha:0,ease:'none',duration:.5},at+.3)});
   stl.to({},{duration:.35})}
 
  /* "1 of 3" counter follows whichever card is in front */
  {const num=document.querySelector('#qwslide .q-cnn'),cs=[...document.querySelectorAll('#g-work .q-card')];let cur=1;
   const show=i=>{if(i===cur)return;cur=i;GS.to(num,{opacity:0,y:-6,duration:.14,ease:'power1.in',overwrite:true,onComplete:()=>{num.textContent=i;GS.fromTo(num,{opacity:0,y:6},{opacity:1,y:0,duration:.26,ease:'power2.out'})}})};
-  const calc=()=>{let a=1;if(innerWidth>760){const h=document.getElementById('g-work').clientHeight;cs.forEach((c,i)=>{if(i&&c.style.zIndex!=='0'&&GS.getProperty(c,'y')<h*.45)a=i+1})}
+  const calc=()=>{let a=1;if(innerWidth>760){const h=document.getElementById('g-work').clientHeight;cs.forEach((c,i)=>{if(i&&GS.getProperty(c,'y')<h*.45)a=i+1})}
    else cs.forEach((c,i)=>{const t=parseFloat(getComputedStyle(c).top);if(i&&c.getBoundingClientRect().top<=t+innerHeight*.25)a=i+1});show(a)};
   window.qcnCalc=calc;let rq=0;addEventListener('scroll',()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;calc()})},{passive:true});ST.addEventListener('refresh',calc)}
  /* Selected work holds on screen for a beat before the next page arrives (desktop) */
