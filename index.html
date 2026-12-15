@@ -82,6 +82,9 @@ html{scrollbar-width:none}html::-webkit-scrollbar{display:none;width:0;height:0}
 #qsb:hover i,#qsb.drag i{width:7px;right:1.5px;opacity:.85}
 html.ovl #qsb{display:none}
 @media (pointer:coarse){#qsb{display:none}}
+/* heading word masks: keep words on one baseline and let italics overhang (no overflow:hidden on inline-blocks) */
+.q-h1 .w,.q-wt .w,.q-nh .w,.q-fb .w{overflow:visible!important;vertical-align:baseline!important;padding:0 .02em!important;clip-path:inset(-.45em -.4em -.2em -.4em)}
+.q-wt .w,.q-nh .w{clip-path:none}
 /* hero stage */
 .q-hero{position:relative;height:460vh}
 .q-stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#000}
