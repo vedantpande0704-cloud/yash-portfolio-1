@@ -93,14 +93,12 @@ html.ovl #qsb{display:none}
 .q-gc{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;background:linear-gradient(90deg,rgba(255,0,90,.35),transparent 30%,transparent 70%,rgba(0,220,255,.35))}
 /* cinematic layer: letterbox bars, film grain, vignette */
 #qcine{position:fixed;inset:0;z-index:110;pointer-events:none;overflow:hidden}
-#qcine .lb{position:absolute;left:0;right:0;height:9vh;background:#000;transform:scaleY(0);will-change:transform}
-#qcine .lb.t{top:0;transform-origin:top}#qcine .lb.b{bottom:0;transform-origin:bottom}
 #qcine .gr{position:absolute;inset:-50%;opacity:.55;background-size:160px 160px;animation:qgrain .9s steps(1) infinite;will-change:transform}
-#qcine .vg{position:absolute;inset:0;background:radial-gradient(ellipse 85% 80% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%);opacity:.6;will-change:opacity}
+#qcine .vg{position:absolute;inset:0;background:radial-gradient(ellipse 85% 80% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%);opacity:.6}
 @keyframes qgrain{0%{transform:translate(0,0)}12%{transform:translate(-7%,4%)}25%{transform:translate(5%,-6%)}37%{transform:translate(-3%,8%)}50%{transform:translate(8%,2%)}62%{transform:translate(-6%,-5%)}75%{transform:translate(3%,6%)}87%{transform:translate(-8%,-2%)}}
-html.ovl #qcine .lb{transform:scaleY(0)!important}
-@media (max-width:760px){#qcine .lb{height:6vh}#qcine .vg{background:radial-gradient(ellipse 95% 85% at 50% 50%,transparent 60%,rgba(0,0,0,.5) 100%)}}
-@media (prefers-reduced-motion:reduce){#qcine .gr{animation:none}#qcine .lb{display:none}}
+#qcine .gr{transition:opacity .5s}#qcine .gr.off{opacity:0}
+@media (max-width:760px){#qcine .vg{background:radial-gradient(ellipse 95% 85% at 50% 50%,transparent 60%,rgba(0,0,0,.5) 100%)}}
+@media (prefers-reduced-motion:reduce){#qcine .gr{animation:none}}
 /* slow camera drift on About photos */
 .q-sl img,.q-sl video{animation:qkb 16s ease-in-out infinite alternate}
 @keyframes qkb{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.09) translate(-1.5%,-1%)}}
@@ -241,7 +239,7 @@ html.static .q-tv{display:none}html.static .q-work{margin-top:0}html.static #pre
 
 <div id="pre" aria-hidden="true"></div><i id="qon" aria-hidden="true"></i>
 
-<div id="qcine" aria-hidden="true"><i class="gr"></i><i class="vg"></i><i class="lb t"></i><i class="lb b"></i></div>
+<div id="qcine" aria-hidden="true"><i class="gr"></i><i class="vg"></i></div>
 <nav class="q-nav" id="qnav" aria-label="Main">
   <a href="#work">Work</a>
   <a href="#" id="q-prod">Product</a>
@@ -1044,10 +1042,9 @@ const nav=document.getElementById('qnav');
 (()=>{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),im=x.createImageData(160,160),d=im.data;
  for(let i=0;i<d.length;i+=4){const v=Math.random()<.5?0:255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=Math.random()*34|0}
  x.putImageData(im,0,0);document.querySelector('#qcine .gr').style.backgroundImage='url('+c.toDataURL()+')'})();
-const cineScroll=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- const bars=GS.quickTo('#qcine .lb','scaleY',{duration:.55,ease:'power3.out'}),vg=GS.quickTo('#qcine .vg','opacity',{duration:.6,ease:'power2.out'});
- let tm=0;const rest=()=>{bars(0);vg(.6)};
- ST.create({start:0,end:'max',onUpdate:s=>{const v=Math.min(1,Math.abs(s.getVelocity())/1800);if(v<.05)return;bars(Math.max(.35,v));vg(.6+.4*v);clearTimeout(tm);tm=setTimeout(rest,260)}});
+const cineScroll=()=>{const gr=document.querySelector('#qcine .gr');
+ /* no grain over Selected work */
+ ST.create({trigger:'.q-work',start:'top 60%',endTrigger:'.q-nums',end:innerWidth>760?'top 50%':'top 12%',onToggle:t=>gr.classList.toggle('off',t.isActive)});
 };
 const buildScroll=()=>{
  cineScroll();
