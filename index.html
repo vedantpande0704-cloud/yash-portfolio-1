@@ -191,8 +191,8 @@ html.ovl #qsb{display:none}
 html.q-mo .q-about{margin-top:14svh}
 @media(min-width:761px){html.q-mo .q-nums{margin-top:calc(18svh + var(--stk,0svh))}}
 .q-about{transform-origin:50% 0;position:relative;z-index:6;background:transparent;color:#fff;padding:clamp(60px,9vh,110px) clamp(18px,9vw,150px) clamp(80px,12vh,150px)}
-.q-al{margin:0 0 clamp(40px,7vh,90px);font:400 15px/1 var(--sans)}
-.q-al em{font:italic 400 1.1em var(--serif)}.q-al b{font-weight:400;color:var(--q-blue)}
+.q-al{margin:0 0 clamp(40px,7vh,90px);text-align:center;font:400 clamp(30px,3.3vw,54px)/1 var(--sans);letter-spacing:-.02em}
+.q-al>*{display:inline-block}.q-al em{font:italic 400 1.08em var(--serif);letter-spacing:0}.q-al b{font-weight:400;color:var(--q-blue)}
 .q-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.6vw,40px);max-width:1080px;margin:0 auto;align-items:start}
 .q-col{display:flex;flex-direction:column;gap:clamp(18px,2.6vw,34px)}
 .q-col.c1{margin-top:clamp(50px,9vw,140px)}.q-col.c3{margin-top:clamp(40px,6vw,96px)}
@@ -231,7 +231,7 @@ button.q-vig{padding:0;border:0;cursor:pointer}
 .q-wt em{color:#fff}.q-wt .w>span:not(:has(em)){color:#05105a}
 .q-wi{display:flex;flex-direction:column;flex:1;min-height:0}
 .q-grid{display:flex;flex-direction:column;gap:18px;--tab:clamp(54px,7.2vh,72px)}
-.q-card{position:relative;display:flex;flex-direction:column;background:var(--q-paper);color:#111;border-radius:clamp(2px,.7vw,10px);overflow:hidden;box-shadow:0 -14px 40px rgba(0,10,60,.22);text-align:left}
+.q-card{position:relative;display:flex;flex-direction:column;padding:0;border:0;font:inherit;background:var(--q-paper);color:#111;border-radius:clamp(2px,.7vw,10px);overflow:hidden;box-shadow:0 -14px 40px rgba(0,10,60,.22);text-align:left}
 .q-card::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--qdim,0);pointer-events:none}
 .q-ctx{display:flex;flex-direction:column;align-items:flex-start;padding:calc(var(--tab)*.3) clamp(20px,2.8vw,44px) clamp(22px,4vh,40px)}
 .q-cn{font:500 clamp(21px,1.8vw,29px)/1.1 var(--sans);letter-spacing:-.01em;color:#141414}
@@ -246,6 +246,7 @@ button.q-vig{padding:0;border:0;cursor:pointer}
  .q-card{flex-direction:row;min-height:min(62vh,520px)}
  .q-ctx{flex:0 0 48%}.q-card .q-th{flex:1;aspect-ratio:auto}
  html.q-mo .q-grid{display:block;position:relative;flex:1;min-height:0;overflow:hidden;border-radius:clamp(2px,.7vw,10px)}
+ .q-grid{width:min(100%,calc((100svh - clamp(64px,9vh,86px) - clamp(24px,4vh,44px) - 2*clamp(28px,5vh,60px) - clamp(30px,3.3vw,54px) - clamp(22px,3.6vh,40px) - 2*clamp(54px,7.2vh,72px))*1.5));margin-inline:auto}
  html.q-mo .q-card{position:absolute;left:0;right:0;top:calc(var(--i)*var(--tab));height:calc(100% - (var(--n) - 1)*var(--tab));min-height:0}
  .q-wfake .q-card:not(:first-child){visibility:hidden}
 }
