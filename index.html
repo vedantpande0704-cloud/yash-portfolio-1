@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* every load or refresh starts at the top (hero), never where the visitor left off */
+(()=>{try{history.scrollRestoration='manual'}catch(e){}
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+ const top=()=>scrollTo(0,0);top();addEventListener('DOMContentLoaded',top);addEventListener('load',top);
+ addEventListener('pageshow',e=>{if(e.persisted)top()});addEventListener('beforeunload',top)})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yash Pande — Product Designer</title>
