@@ -145,9 +145,9 @@ html.ovl #qsb{display:none}
 @keyframes qjit{0%,93%,100%{translate:0 0}94%{translate:-1.2% 0}95%{translate:.8% 0}96%{translate:0 0}}
 .q-glass{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 28% 16%,rgba(255,255,255,.12),transparent 42%);box-shadow:inset 0 0 calc(var(--bw)*.05) rgba(0,0,0,.9)}
 /* work */
-.q-work{position:relative;z-index:5;margin-top:-100svh;min-height:100svh;background:linear-gradient(#000 0%,#000 30%,#000120 52%,#00003e 72%,#000064 100%) top/100% 100svh no-repeat,#000064;padding:var(--wpt) clamp(14px,3.2vw,48px) var(--wpb)}
+.q-work{position:relative;z-index:5;margin-top:-100svh;min-height:100svh;background:linear-gradient(#000 0%,#000 30%,#000120 52%,#00003e 72%,#000064 100%) top/100% 100svh no-repeat,#000064;padding:var(--wpt) var(--wps) var(--wpb)}
 .q-wfake{position:absolute;inset:0;z-index:5;pointer-events:none;visibility:hidden}
-.q-wfake{padding:var(--wpt) clamp(14px,3.2vw,48px) var(--wpb)}
+.q-wfake{padding:var(--wpt) var(--wps) var(--wpb)}
 .q-wfake .q-wslide{min-height:100%}
 .q-wslide{transform-origin:50% 50%;min-height:calc(100svh - var(--wpt) - var(--wpb));background:var(--q-paper);color:#111;display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,5vh,60px) clamp(18px,4.4vw,70px);border-radius:clamp(2px,1vw,14px);box-shadow:0 30px 80px rgba(0,0,0,.45);transform-origin:50% 0}
 
@@ -230,8 +230,9 @@ button.q-vig{padding:0;border:0;cursor:pointer}
 #toast.on{transform:translate(-50%,0);visibility:visible}
 .bit{position:fixed;pointer-events:none;z-index:85;will-change:transform}
 /* Selected work: blue panel, project cards that stack over each other */
-:root{--wpt:clamp(64px,9vh,86px);--wpb:clamp(24px,4vh,44px)}
-@media(min-width:761px){:root{--wpt:clamp(54px,7vh,72px);--wpb:clamp(12px,2vh,22px)}}
+:root{--wpt:clamp(64px,9vh,86px);--wps:14px;--wpb:14px}
+/* equal gap around the blue panel on every side */
+@media(min-width:761px){:root{--wpg:clamp(28px,3.6vw,56px);--wpt:var(--wpg);--wps:var(--wpg);--wpb:var(--wpg)}}
 
 .q-wslide{background:var(--q-blue);color:#fff;justify-content:flex-start}
 .q-wt em{color:#fff}.q-wt .w>span:not(:has(em)){color:#05105a}
