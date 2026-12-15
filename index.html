@@ -91,25 +91,20 @@ html.ovl #qsb{display:none}
 .q-gb{position:absolute;left:-6%;right:-6%;opacity:0;mix-blend-mode:difference;background:linear-gradient(90deg,rgba(255,40,110,.9),rgba(60,220,255,.9) 45%,rgba(255,255,255,.85) 60%,rgba(120,80,255,.9))}
 .q-gr{position:absolute;left:0;right:0;height:18%;top:-20%;background:linear-gradient(transparent,rgba(255,255,255,.16) 45%,rgba(255,255,255,.28) 50%,rgba(255,255,255,.16) 55%,transparent);opacity:0}
 .q-gc{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;background:linear-gradient(90deg,rgba(255,0,90,.35),transparent 30%,transparent 70%,rgba(0,220,255,.35))}
-/* sound toggle + hidden Spotify player */
-#qsnd{position:fixed;top:16px;left:18px;z-index:130;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(10,10,14,.38);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;cursor:pointer;padding:0;opacity:0;animation:qsndIn .6s 2.6s forwards;transition:background .2s,border-color .2s,transform .2s}
-#qsnd:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4)}
-#qsnd:active{transform:scale(.92)}
-#qsnd:focus-visible{outline:2px solid #6f8cff;outline-offset:3px}
-#qsnd .bars{display:flex;align-items:flex-end;gap:2px;height:12px}
-#qsnd .bars i{width:2px;height:100%;background:currentColor;border-radius:1px;transform-origin:bottom;transform:scaleY(.25);transition:transform .3s}
-#qsnd.on .bars i{animation:qeq .9s ease-in-out infinite alternate}
-#qsnd.on .bars i:nth-child(2){animation-delay:-.3s;animation-duration:.7s}
-#qsnd.on .bars i:nth-child(3){animation-delay:-.6s;animation-duration:1.1s}
-#qsnd.on .bars i:nth-child(4){animation-delay:-.15s;animation-duration:.8s}
-#qsnd .sl{position:absolute;width:20px;height:1.5px;background:currentColor;transform:rotate(-45deg);opacity:0;transition:opacity .2s}
-#qsnd:not(.on) .sl{opacity:.9}#qsnd:not(.on) .bars{opacity:.55}
-@keyframes qeq{0%{transform:scaleY(.25)}100%{transform:scaleY(1)}}
-@keyframes qsndIn{to{opacity:1}}
-html.ovl #qsnd{opacity:0!important;pointer-events:none}
-#qsp{position:fixed;left:-10000px;top:0;width:300px;height:80px;opacity:0;pointer-events:none}
-@media (max-width:640px){#qsnd{left:auto;right:10px;top:13px;width:30px;height:30px}#qsnd .bars{height:10px}}
-@media (prefers-reduced-motion:reduce){#qsnd.on .bars i{animation:none;transform:scaleY(.7)}}
+/* cinematic layer: letterbox bars, film grain, vignette */
+#qcine{position:fixed;inset:0;z-index:110;pointer-events:none;overflow:hidden}
+#qcine .lb{position:absolute;left:0;right:0;height:9vh;background:#000;transform:scaleY(0);will-change:transform}
+#qcine .lb.t{top:0;transform-origin:top}#qcine .lb.b{bottom:0;transform-origin:bottom}
+#qcine .gr{position:absolute;inset:-50%;opacity:.55;background-size:160px 160px;animation:qgrain .9s steps(1) infinite;will-change:transform}
+#qcine .vg{position:absolute;inset:0;background:radial-gradient(ellipse 85% 80% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%);opacity:.6;will-change:opacity}
+@keyframes qgrain{0%{transform:translate(0,0)}12%{transform:translate(-7%,4%)}25%{transform:translate(5%,-6%)}37%{transform:translate(-3%,8%)}50%{transform:translate(8%,2%)}62%{transform:translate(-6%,-5%)}75%{transform:translate(3%,6%)}87%{transform:translate(-8%,-2%)}}
+html.ovl #qcine .lb{transform:scaleY(0)!important}
+@media (max-width:760px){#qcine .lb{height:6vh}#qcine .vg{background:radial-gradient(ellipse 95% 85% at 50% 50%,transparent 60%,rgba(0,0,0,.5) 100%)}}
+@media (prefers-reduced-motion:reduce){#qcine .gr{animation:none}#qcine .lb{display:none}}
+/* slow camera drift on About photos */
+.q-sl img,.q-sl video{animation:qkb 16s ease-in-out infinite alternate}
+@keyframes qkb{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.09) translate(-1.5%,-1%)}}
+@media (prefers-reduced-motion:reduce){.q-sl img,.q-sl video{animation:none}}
 /* hero stage */
 .q-hero{position:relative;height:460vh}
 .q-stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#000}
@@ -246,8 +241,7 @@ html.static .q-tv{display:none}html.static .q-work{margin-top:0}html.static #pre
 
 <div id="pre" aria-hidden="true"></div><i id="qon" aria-hidden="true"></i>
 
-<button id="qsnd" class="on" type="button" aria-label="Mute music" aria-pressed="false"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="sl"></span></button>
-<div id="qsp" aria-hidden="true"><div id="qspe"></div></div>
+<div id="qcine" aria-hidden="true"><i class="gr"></i><i class="vg"></i><i class="lb t"></i><i class="lb b"></i></div>
 <nav class="q-nav" id="qnav" aria-label="Main">
   <a href="#work">Work</a>
   <a href="#" id="q-prod">Product</a>
@@ -1046,7 +1040,17 @@ const lock=on=>{root.classList.toggle('q-lock',on);if(lenis)on?lenis.stop():leni
 const nav=document.getElementById('qnav');
 
 /* ---- scroll story ---- */
+/* ---- cinematic layer ---- */
+(()=>{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),im=x.createImageData(160,160),d=im.data;
+ for(let i=0;i<d.length;i+=4){const v=Math.random()<.5?0:255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=Math.random()*34|0}
+ x.putImageData(im,0,0);document.querySelector('#qcine .gr').style.backgroundImage='url('+c.toDataURL()+')'})();
+const cineScroll=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const bars=GS.quickTo('#qcine .lb','scaleY',{duration:.55,ease:'power3.out'}),vg=GS.quickTo('#qcine .vg','opacity',{duration:.6,ease:'power2.out'});
+ let tm=0;const rest=()=>{bars(0);vg(.6)};
+ ST.create({start:0,end:'max',onUpdate:s=>{const v=Math.min(1,Math.abs(s.getVelocity())/1800);if(v<.05)return;bars(Math.max(.35,v));vg(.6+.4*v);clearTimeout(tm);tm=setTimeout(rest,260)}});
+};
 const buildScroll=()=>{
+ cineScroll();
  /* hand-off: the TV, rotated upright and zoomed until its screen fills the view, replaces the full-screen photo */
  GS.set(tv,{opacity:1,x:()=>Gm.x0,y:()=>Gm.y0,rotation:()=>Gm.r0,scale:()=>Gm.S0});tv.classList.add('on');
  const tl=GS.timeline({scrollTrigger:{trigger:'.q-hero',start:'top top',end:'bottom bottom',scrub:.35,invalidateOnRefresh:true,onRefreshInit:measure},onUpdate:()=>{const p=tl.progress();heroP=p;tv.classList.toggle('docked',p>.66);if(p<.06)syncVid();playAll()}});
@@ -1076,7 +1080,7 @@ const buildScroll=()=>{
  /* work → about: the work page sinks back as About rises over it */
  if(innerWidth>760)GS.to('#qwslide',{scale:.86,opacity:0,ease:'none',scrollTrigger:{trigger:'.q-nums',start:'top 100%',end:'top 15%',scrub:true}});
  /* numbers: heading rises, rules draw, figures count up */
- GS.from('#qnh .w>*',{yPercent:110,duration:1,ease:'expo.out',stagger:.1,scrollTrigger:{trigger:'#qnh',start:'top 82%'}});
+ GS.from('#qnh .w>*',{yPercent:110,opacity:0,duration:1.6,ease:'expo.out',stagger:.16,scrollTrigger:{trigger:'#qnh',start:'top 82%'}});
  document.querySelectorAll('.q-n').forEach((n,i)=>{const st=n.querySelector('strong'),N=+st.dataset.n,S=st.dataset.s,o={v:0};
   GS.from(n.querySelector('p'),{y:24,opacity:0,duration:1,ease:'power3.out',delay:.3+i*.1,scrollTrigger:{trigger:'.q-ng',start:'top 85%'}});
   st.textContent='0'+S;GS.to(o,{v:N,duration:1.8,ease:'power3.out',delay:i*.1,scrollTrigger:{trigger:'.q-ng',start:'top 85%'},onUpdate:()=>st.textContent=Math.round(o.v)+S})});
@@ -1092,12 +1096,12 @@ const buildScroll=()=>{
  /* about: images drift at different speeds, headings rise, images sharpen */
  document.querySelectorAll('.q-vig').forEach(v=>{const s=+v.dataset.s||0;GS.fromTo(v,{y:s*70},{y:-s*70,ease:'none',scrollTrigger:{trigger:v,start:'top bottom',end:'bottom top',scrub:true}});
   GS.from(v.querySelector('.q-sl'),{scale:1.2,opacity:0,duration:1.4,ease:'power3.out',scrollTrigger:{trigger:v,start:'top 92%'}})});
- document.querySelectorAll('.q-hd').forEach(h=>GS.from(h.querySelectorAll('.ln>span'),{yPercent:105,duration:1.1,ease:'expo.out',stagger:.08,scrollTrigger:{trigger:h,start:'top 88%'}}));
- document.querySelectorAll('.q-tx').forEach(t=>GS.from(t,{y:30,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:t,start:'top 90%'}}));
+ document.querySelectorAll('.q-hd').forEach(h=>GS.from(h.querySelectorAll('.ln>span'),{yPercent:105,opacity:0,duration:1.6,ease:'expo.out',stagger:.14,scrollTrigger:{trigger:h,start:'top 88%'}}));
+ document.querySelectorAll('.q-tx').forEach(t=>GS.from(t,{y:40,opacity:0,duration:1.4,ease:'power3.out',scrollTrigger:{trigger:t,start:'top 90%'}}));
  GS.from('.q-al>*',{yPercent:100,opacity:0,duration:.9,stagger:.08,scrollTrigger:{trigger:'.q-al',start:'top 85%'}});
  /* footer: rules draw in, heading rises, icons pop */
  GS.from('.q-fs,.q-fbot>*',{y:20,opacity:0,duration:.9,ease:'power3.out',stagger:.08,scrollTrigger:{trigger:'.q-foot',start:'top 80%'}});
- GS.from('#qfb .w>span',{yPercent:110,duration:1.2,ease:'expo.out',stagger:.1,scrollTrigger:{trigger:'#qfb',start:'top 88%'}});
+ GS.from('#qfb .w>span',{yPercent:110,opacity:0,duration:1.6,ease:'expo.out',stagger:.16,scrollTrigger:{trigger:'#qfb',start:'top 88%'}});
  GS.from('.q-ic>*',{y:24,opacity:0,duration:.8,ease:'back.out(2)',stagger:.07,scrollTrigger:{trigger:'.q-ic',start:'top 95%'}});
  ST.refresh();
 };
@@ -1438,26 +1442,6 @@ $('s-em').addEventListener('click',async()=>{try{await navigator.clipboard.write
 /* easter egg: type "yash" */
 let buf='';addEventListener('keydown',e=>{buf=(buf+e.key.toLowerCase()).slice(-4);if(buf==='yash'){confetti(innerWidth/2,innerHeight/3);toast('Hey, that’s me 👋')}});
 }
-</script>
-<script>
-/* Music: Starburster via the official Spotify player. Browsers only allow sound after a click/tap/key,
-   so it starts on the visitor's first interaction (unless they muted it before). */
-(()=>{const btn=document.getElementById('qsnd');let on=true,ctl=null,started=false,ended=false;
- try{if(localStorage.getItem('qsnd')==='off')on=false}catch(e){}
- const paint=()=>{btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',String(!on));btn.setAttribute('aria-label',on?'Mute music':'Play music')};paint();
- const play=()=>{if(!ctl)return;if(!started){ctl.play();started=true;setTimeout(()=>ctl.seek(0),250)}else ctl.resume()};
- const stop=()=>{if(ctl&&started)ctl.pause()};
- const first=e=>{if(e&&e.target&&e.target.closest&&e.target.closest('#qsnd'))return;gone();if(on)play()};
- const evs=['pointerdown','keydown','touchend'];const gone=()=>evs.forEach(ev=>removeEventListener(ev,first,true));
- evs.forEach(ev=>addEventListener(ev,first,true));
- btn.addEventListener('click',()=>{gone();on=!on;paint();try{localStorage.setItem('qsnd',on?'on':'off')}catch(e){}on?play():stop()});
- document.addEventListener('visibilitychange',()=>{if(!on||!started)return;document.hidden?ctl.pause():ctl.resume()});
- window.onSpotifyIframeApiReady=API=>{API.createController(document.getElementById('qspe'),{uri:'spotify:track:1cg4xD453Wuol9fNsRDbsV',width:300,height:80},c=>{ctl=c;
-   c.addListener('playback_update',e=>{const d=e.data||{};/* loop when the track (or the 30 s preview) ends */
-     if(on&&started&&d.duration&&d.position>=d.duration-400&&!ended){ended=true;setTimeout(()=>{c.seek(0);c.resume();ended=false},300)}});
- })};
- const sc=document.createElement('script');sc.src='https://open.spotify.com/embed/iframe-api/v1';sc.async=true;document.head.appendChild(sc);
-})();
 </script>
 </body>
 </html>
