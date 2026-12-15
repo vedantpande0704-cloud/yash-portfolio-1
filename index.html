@@ -283,6 +283,9 @@ html.static #qmh{display:none}
 @media(max-width:760px){.dvl{grid-template-columns:minmax(0,1fr)}}
 /* TV cracked glass */
 .q-crack{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+/* glass splinters thrown toward the viewer when the screen breaks */
+.q-shd{position:absolute;left:calc(957 / 1920 * 100%);top:calc(781.5 / 1588 * 100%);width:calc(1380 / 1920 * 100%);height:calc(970 / 1588 * 100%);transform:translate(-50%,-50%) rotate(-7.05deg);pointer-events:none;z-index:3}
+.q-shd svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 /* mobile */
 @media(max-width:760px){
  .q-pg{display:block;max-width:32ch;font-size:clamp(17px,5vw,22px);line-height:1.62}
@@ -330,7 +333,7 @@ html.static .q-tv{display:none}html.static .q-work{margin-top:0}html.static #pre
       </div>
       <div class="q-tv" id="qtv" aria-hidden="true">
         <img src="img/v4/tv.webp" alt="">
-        <div class="q-scr" id="qscr"><div class="q-mini" id="qmini"></div><i class="q-glass"></i></div>
+        <div class="q-scr" id="qscr"><div class="q-mini" id="qmini"></div><i class="q-glass"></i></div><div class="q-shd" id="qshd"></div>
       </div>
     </div>
     <div class="q-shot" id="qshot"></div>
@@ -1119,7 +1122,24 @@ const buildScroll=()=>{
  /* the crack travels along its own lines: each crack starts and runs at its own pace, rings and branches pop in as cracks reach them */
  const ckP=[...document.querySelectorAll('#qcm path')].map(e=>{const [a,b]=e.dataset.t.split(',').map(Number);return [e,a,b,-1]}),ckC=document.getElementById('qcmc'),ckR=document.getElementById('qcmr'),CK={p:1};
  const drawCrack=()=>{const p=CK.p;ckP.forEach(q=>{const f=Math.min(1,Math.max(0,(p-q[1])/(q[2]-q[1])));if(f!==q[3]){q[3]=f;q[0].setAttribute('stroke-dashoffset',(1-f).toFixed(3))}});
-  ckC.setAttribute('r',(70*Math.min(1,p/.06)).toFixed(1));ckR.setAttribute('opacity',Math.min(1,Math.max(0,(p-.9)/.1)).toFixed(3))};
+  ckC.setAttribute('r',(70*Math.min(1,p/.06)).toFixed(1));ckR.setAttribute('opacity',Math.min(1,Math.max(0,(p-.9)/.1)).toFixed(3));if(window.SHd)SHd(p)};
+
+ /* impact from behind: a flash, then splinters fly out toward the viewer (no bullet, just its effect) */
+ const SH=(()=>{const ix=938,iy=621,NS='http://www.w3.org/2000/svg';let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const host=document.getElementById('qshd'),sv=document.createElementNS(NS,'svg');sv.setAttribute('viewBox','0 0 1380 970');sv.setAttribute('preserveAspectRatio','none');
+  sv.innerHTML='<defs><radialGradient id="qfl"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".35" stop-color="#dfe8ff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="qsg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="#cfd9ff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></linearGradient></defs>';
+  const fl=document.createElementNS(NS,'circle');fl.setAttribute('cx',ix);fl.setAttribute('cy',iy);fl.setAttribute('r',150);fl.setAttribute('fill','url(#qfl)');fl.setAttribute('opacity',0);sv.appendChild(fl);
+  const list=[];for(let i=0;i<24;i++){const g=document.createElementNS(NS,'g'),pl=document.createElementNS(NS,'polygon'),n=3+(rn()*3|0),R=10+rn()*34,pts=[];
+   for(let k=0;k<n;k++){const a=k/n*Math.PI*2+rn()*.9,r=R*(.45+rn()*.75);pts.push((Math.cos(a)*r).toFixed(1)+','+(Math.sin(a)*r*.8).toFixed(1))}
+   pl.setAttribute('points',pts.join(' '));pl.setAttribute('fill','url(#qsg)');pl.setAttribute('stroke','rgba(255,255,255,.85)');pl.setAttribute('stroke-width','1');pl.setAttribute('vector-effect','non-scaling-stroke');
+   g.appendChild(pl);g.setAttribute('opacity',0);sv.appendChild(g);
+   const a=rn()*Math.PI*2;list.push({g,dx:Math.cos(a),dy:Math.sin(a)*.8,d:260+rn()*980,sp:(rn()-.5)*900,r0:rn()*360,z:2.2+rn()*3.6,dl:rn()*.06,gr:120+rn()*260})}
+  host.appendChild(sv);
+  return p=>{const f=p<.03?p/.03:Math.max(0,1-(p-.03)/.2);fl.setAttribute('opacity',(f*.9).toFixed(3));fl.setAttribute('r',(120+360*Math.min(1,p/.18)).toFixed(0));
+   list.forEach(o=>{const s=Math.min(1,Math.max(0,(p-o.dl)/.5));if(s<=0||s>=1){o.g.setAttribute('opacity',0);return}
+    const e=1-Math.pow(1-s,2.2),x=ix+o.dx*o.d*e,y=iy+o.dy*o.d*e+o.gr*s*s,k=.35+o.z*Math.pow(s,1.2),op=Math.min(1,s*14)*Math.pow(1-s,1.4);
+    o.g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(o.r0+o.sp*s).toFixed(1)}) scale(${k.toFixed(3)})`);o.g.setAttribute('opacity',op.toFixed(3))})}})();
+ window.SHd=SH;
  setTimeout(drawCrack,0);ST.addEventListener('refresh',()=>setTimeout(drawCrack,0));
  const tl=GS.timeline({scrollTrigger:{trigger:'.q-hero',start:'top top',end:'bottom bottom',scrub:.35,invalidateOnRefresh:true,onRefreshInit:measure},onUpdate:()=>{const p=tl.progress();heroP=p;tv.classList.toggle('docked',p>.66);if(p<.06)syncVid();playAll()}});
  tl.to(shot,{autoAlpha:0,duration:.02,ease:'none'},0)
