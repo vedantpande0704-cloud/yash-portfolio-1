@@ -1445,7 +1445,7 @@ let buf='';addEventListener('keydown',e=>{buf=(buf+e.key.toLowerCase()).slice(-4
 (()=>{const btn=document.getElementById('qsnd');let on=true,ctl=null,started=false,ended=false;
  try{if(localStorage.getItem('qsnd')==='off')on=false}catch(e){}
  const paint=()=>{btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',String(!on));btn.setAttribute('aria-label',on?'Mute music':'Play music')};paint();
- const play=()=>{if(!ctl)return;if(!started){ctl.play();started=true}else ctl.resume()};
+ const play=()=>{if(!ctl)return;if(!started){ctl.play();started=true;setTimeout(()=>ctl.seek(0),250)}else ctl.resume()};
  const stop=()=>{if(ctl&&started)ctl.pause()};
  const first=e=>{if(e&&e.target&&e.target.closest&&e.target.closest('#qsnd'))return;gone();if(on)play()};
  const evs=['pointerdown','keydown','touchend'];const gone=()=>evs.forEach(ev=>removeEventListener(ev,first,true));
