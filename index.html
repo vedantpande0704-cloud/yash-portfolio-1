@@ -918,7 +918,7 @@ const shotHTML=main=>`<div class="q-img"><video class="q-med" poster="img/v4/her
 <div class="q-name"><h1 class="q-h1"${main?' id="qh1"':''}><span class="w"><span class="ch">Yash</span></span> <span class="w"><span class="ch">Pande</span></span></h1>
 <p class="q-sub"><span>Senior UX and UI Analyst</span><b>|</b><span>Vibe Coder</span><b>/</b><span class="q-loc">Mumbai, Maharashtra, India</span></p></div>`;
 const shot=document.getElementById('qshot'),mini=document.getElementById('qmini');
-shot.innerHTML=shotHTML(true)+'<div class="q-gl" id="qgl"><canvas width="192" height="108"></canvas><i class="q-gc"></i><i class="q-gr"></i>'+'<i class="q-gb"></i>'.repeat(6)+'</div>';mini.innerHTML='<div class="q-frame" id="qframe">'+shotHTML(false)+'</div>';
+shot.innerHTML=shotHTML(true)+'<div class="q-gl" id="qgl"><canvas width="192" height="108"></canvas><i class="q-gc"></i><i class="q-gr"></i>'+'<i class="q-gb"></i>'.repeat(9)+'</div>';mini.innerHTML='<div class="q-frame" id="qframe">'+shotHTML(false)+'</div>';
 const frame=document.getElementById('qframe');
 document.querySelectorAll('.q-h1 .ch').forEach(w=>{w.outerHTML=[...w.textContent].map(c=>`<span class="ch">${c}</span>`).join('')});
 
@@ -1088,27 +1088,31 @@ const gl=document.getElementById('qgl'),gcv=gl.querySelector('canvas'),gx=gcv.ge
 const gNoise=()=>{if(!gOn)return;const d=gimg.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255|0;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}gx.putImageData(gimg,0,0);requestAnimationFrame(gNoise)};
 const glitchTL=()=>{const g=GS.timeline({onStart:()=>{gOn=true;gNoise()},onComplete:()=>{gOn=false;GS.set(gl,{opacity:0})}});
  g.set(gl,{opacity:1});
- /* static flicker */
- g.to(gcv,{keyframes:[{opacity:.55,duration:.04},{opacity:.15,duration:.05},{opacity:.45,duration:.04},{opacity:.08,duration:.08},{opacity:.3,duration:.04},{opacity:0,duration:.25}],ease:'none'},0);
- /* picture jitter */
- g.to(shot,{keyframes:[{x:-18,skewX:7,duration:.045},{x:12,skewX:-5,duration:.045},{x:-6,skewX:2,duration:.04},{x:0,skewX:0,duration:.06},{x:9,duration:.035},{x:0,duration:.05}],ease:'none'},0);
- /* colour split flash */
- g.to('.q-gc',{keyframes:[{opacity:1,duration:.05},{opacity:.2,duration:.06},{opacity:.8,duration:.04},{opacity:0,duration:.2}],ease:'none'},.02);
- /* tearing bands */
- gl.querySelectorAll('.q-gb').forEach((b,i)=>{const top=Math.random()*90,h=1+Math.random()*7;GS.set(b,{top:top+'%',height:h+'%'});
-  g.to(b,{keyframes:[{opacity:.9,x:(Math.random()-.5)*160,duration:.04},{opacity:0,duration:.05},{opacity:.7,x:(Math.random()-.5)*90,top:(top+Math.random()*8)+'%',duration:.04},{opacity:0,x:0,duration:.08}],ease:'none'},.02+i*.035)});
- /* rolling bar */
- g.fromTo('.q-gr',{top:'-20%',opacity:1},{top:'110%',opacity:.6,duration:.75,ease:'power1.in'},.05).to('.q-gr',{opacity:0,duration:.1});
+ const bars=[...gl.querySelectorAll('.q-gb')];
+ const burst=(at,k)=>{ /* k = strength */
+  g.to(gcv,{keyframes:[{opacity:.7*k,duration:.05},{opacity:.2,duration:.05},{opacity:.6*k,duration:.05},{opacity:.12,duration:.07},{opacity:.45*k,duration:.04},{opacity:0,duration:.22}],ease:'none'},at);
+  g.to(shot,{keyframes:[{x:-28*k,skewX:10*k,duration:.045},{x:20*k,skewX:-7*k,duration:.045},{x:-12*k,skewX:4*k,y:-14*k,duration:.05},{x:6*k,skewX:-2,y:8*k,duration:.045},{x:0,skewX:0,y:0,duration:.07}],ease:'none'},at);
+  g.to('.q-gc',{keyframes:[{opacity:1,duration:.05},{opacity:.25,duration:.05},{opacity:.9,duration:.05},{opacity:0,duration:.2}],ease:'none'},at+.02);
+  bars.forEach((el,i)=>{const top=Math.random()*92,h=1.5+Math.random()*9*k;
+   g.set(el,{top:top+'%',height:h+'%'},at);
+   g.to(el,{keyframes:[{opacity:.95,x:(Math.random()-.5)*260*k,duration:.045},{opacity:0,duration:.04},{opacity:.8,x:(Math.random()-.5)*140*k,top:(top+Math.random()*10)+'%',duration:.045},{opacity:0,x:0,duration:.08}],ease:'none'},at+.01+i*.028)});
+ };
+ burst(0,1);
+ /* rolling vertical-hold bar between the bursts */
+ g.fromTo('.q-gr',{top:'-20%',opacity:1},{top:'110%',opacity:.7,duration:.9,ease:'power1.in'},.05).to('.q-gr',{opacity:0,duration:.1});
+ /* signal drops: quick dark blink, then catches again */
+ g.to(shot,{keyframes:[{opacity:.35,duration:.04},{opacity:1,duration:.05}],ease:'none'},.55);
+ burst(.62,.65);
  return g};
 const nameGlitch=()=>GS.timeline()
- .to(shot,{keyframes:[{'--ab':3.5,duration:.05},{'--ab':0,duration:.06},{'--ab':2,duration:.04},{'--ab':0,duration:.12}],ease:'none'},0)
- .to('#qh1',{keyframes:[{x:-6,skewX:-8,duration:.05},{x:4,skewX:4,duration:.05},{x:0,skewX:0,duration:.06}],ease:'none'},0);
+ .to(shot,{keyframes:[{'--ab':5,duration:.05},{'--ab':0,duration:.06},{'--ab':3,duration:.05},{'--ab':0,duration:.18},{'--ab':2.5,duration:.04},{'--ab':0,duration:.1}],ease:'none'},0)
+ .to('#qh1',{keyframes:[{x:-10,skewX:-12,duration:.05},{x:7,skewX:6,duration:.05},{x:0,skewX:0,duration:.06},{x:0,duration:.18},{x:5,skewX:-5,duration:.04},{x:0,skewX:0,duration:.08}],ease:'none'},0);
 
 const intro=()=>{
  lock(true);const CL0='inset(50% 0% 50% 0%)',img='#qshot .q-img .q-med';
  GS.set(shot,{clipPath:CL0});GS.set(img,{filter:'brightness(2.4) saturate(.35) contrast(1.2)'});GS.set('#qshot>.q-scan',{opacity:.9});
  GS.set(para,{opacity:0});GS.set(tv,{opacity:0});GS.set('#qh1 .ch',{yPercent:110});GS.set(['#qshot .q-sub>*','nav.q-nav a'],{opacity:0,y:16});
- let done=false;const t=GS.timeline({delay:.15,onComplete:()=>{if(done)return;done=true;off();gOn=false;GS.set(gl,{opacity:0});GS.set(shot,{x:0,skewX:0,'--ab':0});GS.set('#qh1',{x:0,skewX:0});GS.set(shot,{clearProps:'clipPath'});GS.set('#qon',{display:'none'});lock(false);buildScroll()}});
+ let done=false;const t=GS.timeline({delay:.15,onComplete:()=>{if(done)return;done=true;off();gOn=false;GS.set(gl,{opacity:0});GS.set(shot,{x:0,y:0,skewX:0,opacity:1,'--ab':0});GS.set('#qh1',{x:0,skewX:0});GS.set(shot,{clearProps:'clipPath'});GS.set('#qon',{display:'none'});lock(false);buildScroll()}});
  const skip=e=>{if(done)return;t.progress(1);const d=e&&e.type==='wheel'?e.deltaY:0;if(d>0)setTimeout(()=>{const y=scrollY+Math.min(d,300)*1.2;scrollTo({top:y,behavior:'smooth'})},90)};
  const evs=['wheel','touchmove','keydown','pointerdown'];const off=()=>evs.forEach(ev=>removeEventListener(ev,skip));
  evs.forEach(ev=>addEventListener(ev,skip,{passive:true}));
