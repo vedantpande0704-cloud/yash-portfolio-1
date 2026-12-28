@@ -286,6 +286,14 @@ html.static #qmh{display:none}
 /* glass splinters thrown toward the viewer when the screen breaks */
 .q-shd{position:absolute;left:calc(957 / 1920 * 100%);top:calc(781.5 / 1588 * 100%);width:calc(1380 / 1920 * 100%);height:calc(970 / 1588 * 100%);transform:translate(-50%,-50%) rotate(-7.05deg);pointer-events:none;z-index:3}
 .q-shd svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* case study: phone screen rows */
+.phs{padding:clamp(26px,4vw,40px) 0;border-top:1px solid var(--line)}
+.phs h3{margin:0 0 10px}.phs p{margin:0;max-width:62ch;color:var(--dim);line-height:1.6}
+.pgr{display:grid;gap:clamp(14px,2.4vw,28px);margin-top:clamp(18px,3vw,28px);justify-content:center;grid-template-columns:repeat(2,minmax(0,280px))}
+.pgr.n3{grid-template-columns:repeat(3,minmax(0,260px))}
+.pgr figure{margin:0}.pgr img{display:block;width:100%;height:auto;border-radius:clamp(14px,2.2vw,26px);box-shadow:0 18px 40px -18px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.06)}
+.pgr figcaption{font-size:12.5px;color:var(--dim);text-align:center;margin-top:10px}
+@media(max-width:760px){.pgr.n3{grid-template-columns:repeat(2,minmax(0,1fr))}.pgr{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* mobile */
 @media(max-width:760px){
  .q-pg{display:block;max-width:32ch;font-size:clamp(17px,5vw,22px);line-height:1.62}
@@ -985,9 +993,9 @@ work:[
   sub:"Client project · Visual and UI lead, UX co-designer",lead:"Stroke care is a race against time. SIRRIUS gives practitioners a calm, legible flow for high-pressure moments.",
   f:[["My role","100% visuals and UI · 50% UX"],["Team","Paired with a full-time UX designer"],["Inputs","Client-provided research and metrics"]],
   h:["Designed the practitioner app flow and its full visual language","Turned clinical research inputs into a clear interface hierarchy","Built a consistent component set for the mobile experience"]},
- {id:"tandem",t:"Tandem",tag:"In design",art:"tandem",d:"Money, managed together. Shared rooms, joint budgets and splits for couples and families.",
-  sub:"Founder · Product design, startup in progress",lead:"Most finance apps assume one person, one wallet. Tandem is designed for households: what's mine, what's ours, and whether we're on budget.",
-  f:[["Role","Founder, product designer"],["Platforms","Mobile web first, then iOS and Android"],["Status","Designing end to end"]],
+ {id:"tandem",t:"Tandem",tag:"Live beta",art:"tandem",thumb:"img/tandem/card.webp",tpos:"50% 50%",d:"Money, managed together. Shared spaces, budgets, bills and settling up, for couples and trips.",
+  sub:"Founder · Product design, live beta",lead:"Most finance apps assume one person, one wallet. Tandem is built for two or more: what we spent together, how it compares to our plan, and a fair way to settle up.",
+  f:[["Role","Founder, product designer"],["Platforms","Web app at fin.sharehat.in, then iOS and Android"],["Status","Live beta"]],
   h:["Shared rooms: invite a partner and see joint budgets in one place","Clear split between individual and shared expenses, with fair splits","Budget vs actual, made simple and transparent for both people","iOS design built on Apple's Liquid Glass style and standard components"]}
 ]};
 const all=[...projects.work];
@@ -1350,17 +1358,30 @@ sharehat:{c:'#a9c3dc',hb:'linear-gradient(180deg,#e9ece8 0%,#e7ece8 60%,#eee8ea 
  {t:'feat',f:[['bolt','Friction-free joining','One step to join a room. No approval, no account, no install.'],['layers','One system, four surfaces','Web, Chrome extension and desktop share tokens, components and flows.'],['spark','A memorable identity','The hat mark and the Hat Squad turn a utility into a brand.']]},
  {t:'take',h:'Treat every step as a cost, and design, build and launch as one continuous decision.',p:'ShareHat is where I own the whole product: the problem, the interface, the code and the go-to-market. It keeps my design decisions honest, because I live with every one of them.'}
  ]},
-tandem:{c:'#ffd166',ey:'Case study · Tandem',t:'Money, managed together',sub:'A finance app for couples and families: what is mine, what is ours, and whether we are on budget.',
- meta:[['Role','Founder · product designer'],['Platforms','Mobile web first, then iOS and Android'],['Status','In design']],
+tandem:{c:'#3f8f9c',light:'#2a6f7c',hero:'img/tandem/hero.webp',hb:'linear-gradient(180deg,#183a44,#0a1a20)',ey:'Case study · Tandem',t:'Money, managed together',sub:'A shared-money app for couples and trips: what we spent together, how it compares to our plan, and settling up without awkward conversations.',
+ meta:[['Role','Founder · product designer'],['Platform','Web app at fin.sharehat.in · iOS and Android next'],['Status','Live beta']],
  b:[
- {t:'chap',i:'users',h:'Mine, yours, ours',p:'Designing money management for more than one person'},
- {t:'ti',h:'Most finance apps assume one person and one wallet. Households don’t work like that.',p:['Couples and families share some costs, keep others separate, and need a fair way to settle up.','Tandem is designed around that reality from the first screen.']},
- {t:'split',h:'The approach',p:['Shared rooms where you invite a partner, joint budgets, a clear line between individual and shared expenses, fair splits, and budget versus actual for both people.','The goal is simple: make managing money together transparent.']},
- {t:'split',h:'Designing for iOS',p:['The iOS design uses Apple’s Liquid Glass style and standard Apple components, so Tandem feels native rather than custom for its own sake.']},
- {t:'ba',tabs:['Shared room','Budgets','Splits'],cap:'Key screens. Add images as they’re designed.'},
- {t:'fill',h:'Research and validation',p:'Add what you learn from couples and families: interviews, pain points and early test results.'},
- {t:'feat',f:[['users','Shared rooms','Invite a partner and see joint budgets in one place.'],['chart','Budget vs actual','A clear view of where shared money is going.'],['layers','Native feel','Liquid Glass and standard iOS components.']]},
- {t:'take',h:'Designing for two people means designing for trust first.',p:'Tandem is a real product in progress, built mobile web first and then for the app stores.'}
+ {t:'chap',i:'users',h:'Mine, yours, ours',p:'Money for more than one person'},
+ {t:'split',h:'The problem',p:['Most finance apps assume one person and one wallet. Split apps track who owes whom, but forget the budget you share.','A couple running a home, or friends on a trip, need both: what we spent together, how that compares to our plan, and a fair way to settle up.']},
+ {t:'split',h:'Who it’s for',p:['Couples sharing a home and friends sharing a trip, equally. Families, flatmates and a private “Just me” space use the same building blocks.']},
+ {t:'chap',i:'layers',h:'Rules before screens',p:'In a money app, trust is the product'},
+ {t:'devp',h:'The rules the product keeps',items:['Tandem never moves money: the payer marks it sent, the receiver confirms','Money is stored in whole paise, never decimals','Scheduled bills and unconfirmed payments never count in balances','Every money change is re-checked by the database','People only ever see the spaces they belong to','Joining a space needs a member’s approval']},
+ {t:'chap',i:'chart',h:'The screens',p:'Designed for a glance, built for two'},
+ {t:'phones',h:'Home: the whole picture at a glance',p:'Spent against the shared budget, who owes whom, and anything that needs you, on one screen. Each space feels different: a couple’s home counts the month, a trip counts the days.',imgs:[['img/tandem/home.webp','Our home'],['img/tandem/goa.webp','Goa trip']]},
+ {t:'phones',h:'Adding an expense: amount first',p:'The number pad opens straight away, because the amount is the one thing you always know. Payer and split come after, with an equal split as the default, and every expense shows exactly who owes what.',imgs:[['img/tandem/add.webp','New expense'],['img/tandem/expense.webp','Expense details']]},
+ {t:'phones',h:'Settling up without awkward conversations',p:'Tandem never touches the money. Riya marks ₹5,000 as sent by UPI; Yash checks his bank app, then confirms or says it hasn’t arrived. Only confirmed payments change the balance.',imgs:[['img/tandem/settle.webp','Settle up'],['img/tandem/notifs.webp','Notifications']]},
+ {t:'phones',h:'Bills that come back every month',p:'Rent, the cook, Wi-Fi and the rest repeat on their own. Tandem shows what’s late, what’s due soon and what’s paid, against one shared monthly budget, and nudges by email and push only for moments that need action.',imgs:[['img/tandem/bills.webp','Monthly bills'],['img/tandem/budget.webp','Shared budget']]},
+ {t:'phones',h:'A month you can share',p:'Activity keeps a plain record of every change. At the end of the month, a recap card shows where the money went and who paid what, ready for WhatsApp, without listing individual expenses.',imgs:[['img/tandem/activity.webp','Activity'],['img/tandem/recap.webp','December recap']]},
+ {t:'phones',h:'Getting two people in',p:'A short sign-in, then an invite by link or 4-digit code. The partner asks to join and a member approves, unless you switch on trusted joining. Splitwise users can bring a group across with exact balances.',imgs:[['img/tandem/signin.webp','Sign-in'],['img/tandem/invite.webp','Invite'],['img/tandem/import.webp','Splitwise import']]},
+ {t:'table',h:'Decisions and why',cols:['Decision','Why','Trade-off'],rows:[
+  ['Never move money','UPI and banks already do it well; holding money means licences and risk','Payments need a confirm step'],
+  ['Approval to join','Money spaces are private; a leaked code shouldn’t expose them','One extra step for the partner'],
+  ['Nudges for four moments only','Money notifications have to earn attention','Fewer reminders for small things'],
+  ['Exact Splitwise import','Switching should cost nothing','Payments arrive as one adjustment'],
+  ['Web app first','Real people can test it now, and the same code becomes the apps','No App Store presence yet']],cap:'Product decisions I made as founder and designer.'},
+ {t:'road',cols:[['Now','Live beta',['Couples and trips','Bills, settle up and recap','Splitwise import']],['Next','Learning',['Beta feedback into the flows','Auto-tracking from bank alerts','WhatsApp nudges']],['Later','Native apps',['iOS and Android from the same code','App Store and Play Store']]]},
+ {t:'screens',items:['img/tandem/home.webp','img/tandem/goa.webp','img/tandem/add.webp','img/tandem/expense.webp','img/tandem/settle.webp','img/tandem/bills.webp','img/tandem/activity.webp','img/tandem/recap.webp','img/tandem/invite.webp','img/tandem/spaces.webp'],cap:'Screens from the working app, shown with sample data.'},
+ {t:'take',h:'Designing for two people means designing for trust first.',p:'Tandem is a real product in live beta at fin.sharehat.in, built web first so the same code can become the iOS and Android apps.'}
  ]},
 sirrius:{c:'#14a29b',light:'#14a29b',hero:'img/sirrius/hero.webp',hb:'linear-gradient(90deg,#082d47,#025b87)',ey:'Case study · SIRRIUS',t:'Turning stroke care into a clear workflow',sub:'A mobile app that shows every member of a hospital stroke team where a patient is, what is blocking them, and whether the next decision is safe.',
  meta:[['Role','Lead UI & visual designer · co-owner of UX'],['Team','Me and Manasvi (product), clinical team, developers, accessibility auditors'],['Platform','Mobile app for hospital stroke teams']],
@@ -1410,6 +1431,7 @@ const blk={
 chap:b=>`<div class="chap rb">${ic(b.i)}<h2>${b.h}</h2><p>${b.p}</p></div>`,
 ti:b=>`<div class="ti"><div class="rb"><h3>${b.h}</h3>${b.p.map(x=>`<p>${x}</p>`).join('')}</div><div class="ph rb">${b.img?`<img src="${b.img}" alt="" loading="lazy" decoding="async">`:`<span class="slot">${SLOT}</span>`}</div></div>`,
 devp:b=>`<div class="split devp"><h3 class="rb">${b.h}</h3><ol class="dvl">${b.items.map((x,i)=>`<li class="rb" style="transition-delay:${(i%2)*90}ms"><small>${String(i+1).padStart(2,'0')}</small><span>${x}</span></li>`).join('')}</ol></div>`,
+phones:b=>`<div class="phs"><div class="rb"><h3>${b.h}</h3><p>${b.p}</p></div><div class="pgr n${b.imgs.length}">${b.imgs.map(([src,cap],i)=>`<figure class="rb" style="transition-delay:${i*90}ms"><img src="${src}" alt="${cap}" loading="lazy" decoding="async"><figcaption>${cap}</figcaption></figure>`).join('')}</div></div>`,
 split:b=>`<div class="split"><h3 class="rb">${b.h}</h3><div class="rb">${b.p.map(x=>`<p>${x}</p>`).join('')}</div></div>`,
 flow:b=>`<figure class="flow fig">${b.lanes.map(([n,s,st,alt])=>`<div class="lane${alt?' alt':''}"><b>${n}<small>${s}</small><em>${st.length} steps</em></b><div class="steps">${st.map((x,i)=>`${i?`<span class="ar" style="transition-delay:${i*120}ms">→</span>`:''}<span class="st" style="transition-delay:${i*120}ms">${x}</span>`).join('')}</div></div>`).join('')}<figcaption>${b.cap}</figcaption></figure>`,
 proto:b=>`<figure class="fig"><div class="proto" id="proto"><div class="dv m"><span class="h">Phone · host</span><span class="h">Room code</span><span class="code">8DD 7C6</span><div class="av"><i></i><i></i></div><div class="fchip f"><span>photo.jpg</span></div></div><div class="beam"></div><div class="dv d"><span class="h">Laptop · joining</span><div class="inp" id="pinp"></div><div class="av"><i></i><i></i></div><span class="okm">Received photo.jpg ✓</span></div></div><figcaption>${b.cap}</figcaption></figure>`,
