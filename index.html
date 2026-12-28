@@ -957,6 +957,7 @@ mark{background:none!important;color:var(--ink);font-weight:500;padding:0}
 #lbx img{max-width:100%;max-height:100%;object-fit:contain;transform:scale(.94);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 #lbx.on img{transform:none}
 #lbx small{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#bbb;font-size:13px}
+.mg.scr .row{gap:0}.mg.scr .row img{height:340px;box-shadow:none;border-radius:0}@media(max-width:700px){.mg.scr .row img{height:260px}}
 </style>
 <div id="lbx" aria-hidden="true"><img alt=""><small>Tap anywhere to close</small></div>
 
@@ -1410,7 +1411,7 @@ sirrius:{c:'#14a29b',light:'#14a29b',hero:'img/sirrius/hero.webp',hb:'linear-gra
  {t:'split',h:'1 · Scoring NIHSS with one thumb',p:['NIHSS is scored during a live bedside exam, and long forms pull attention away from the patient.','I used full-width option tiles that show point values, so there’s no mental lookup. <mark>The live total and severity stay pinned on top</mark>, and every change auto-saves with a visible timestamp.','Rejected: a dropdown per item, and one item per screen.']},
  {t:'split',h:'2 · Imaging status you can’t misread',p:['Clinicians couldn’t tell which studies were reported, pending or never received.','Each study gets an icon, a label and a colour. <mark>“Missing” is its own status</mark>, with the time it was requested, and key findings sit one tap below a dark, full-contrast viewer.','Rejected: full PACS on mobile, and a single summary badge.']},
  {t:'split',h:'3 · Making the unsafe choice visibly unavailable',p:['Irreversible procedures are approved under time pressure, and contraindications sat deep in history.','The contraindicated option is struck through with its reason. The evidence (NIHSS, BP, INR and images) is bundled with an SLA timer, and <mark>a deliberate swipe signs the approval</mark>.','Rejected: hiding unsafe options, and phone or verbal approval.']},
- {t:'ba',scroll:1,tabs:[['NIHSS','d1',.5],['Imaging','d2',.5],['Approval','d3',.5],['Home','home',.47]],dir:'img/sirrius/',cap:'For the three decisions, “before” is the rejected option. Home shows the real redesign.'},
+ {t:'ba',scroll:1,tabs:[['NIHSS','d1',1152/2089],['Imaging','d2',1152/2089],['Approval','d3',1152/2089],['Home','home',1152/2089]],dir:'img/sirrius/',cap:'For the three decisions, “before” is the rejected option. Home shows the real redesign.'},
  {t:'split',h:'Home: from a metrics wall to “what needs me now”',p:['“Needs you now” and tasks come first, and caseload numbers move below. A single caseload row replaces three overlapping metric sets.','Every alert and task carries an icon and a text label, a segmented tracker shows “stage 3 of 5”, and the “+” button becomes “New case”.']},
  {t:'stats4',items:[[79,'%','less scrolling to the first critical patient (~1,070 → 225 pt)'],[4,'','numbers before the first patient on Home, down from 17'],[1,'','set of caseload counts, down from 3 conflicting ones'],[14,'/14','text samples pass WCAG AA (lowest 4.89:1)']]},
  {t:'chap',i:'eye',h:'Honest validation',p:'Reviewed, found, fixed and measured'},
